@@ -1,8 +1,9 @@
 'use client';
 
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { motion } from 'framer-motion';
+import { motion, useMotionValue, useTransform, animate } from 'framer-motion';
 import {
     ArrowRight,
     Truck,
@@ -12,6 +13,10 @@ import {
     ChevronRight,
     Star,
     Sparkles,
+    Zap,
+    Trophy,
+    Package,
+    MapPin
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -24,45 +29,49 @@ import {
     CarouselPrevious,
 } from '@/components/ui/carousel';
 import { ProductCard } from '@/components/products/product-card';
+import { formatCurrency } from '@/lib/utils';
 
-// Mock data - replace with API calls
+// Angolan-focused hero slides
 const heroSlides = [
     {
         id: 1,
         title: 'Nova Coleção 2026',
-        subtitle: 'Performance Beyond Limits',
-        description: 'Descubra os melhores equipamentos esportivos com até 40% de desconto',
+        subtitle: 'Performance Sem Limites',
+        description: 'Descubra os melhores equipamentos desportivos com até 40% de desconto. Entrega em toda Angola.',
         image: 'https://images.unsplash.com/photo-1517466787929-bc90951d0974?w=1920',
         cta: 'Ver Coleção',
         href: '/products?collection=2026',
+        gradient: 'from-violet-600/90 via-purple-600/80 to-fuchsia-600/70',
     },
     {
         id: 2,
         title: 'Running Premium',
-        subtitle: 'Feel the Speed',
-        description: 'Tênis de corrida com tecnologia de última geração',
+        subtitle: 'Sente a Velocidade',
+        description: 'Ténis de corrida com tecnologia de última geração',
         image: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=1920',
         cta: 'Explorar',
         href: '/products?category=running',
+        gradient: 'from-blue-600/90 via-cyan-600/80 to-teal-600/70',
     },
     {
         id: 3,
         title: 'Fitness & Gym',
-        subtitle: 'Train Hard, Look Great',
-        description: 'Roupas e acessórios para seu treino',
+        subtitle: 'Treina Forte, Vive Saudável',
+        description: 'Roupas e acessórios para o seu treino diário',
         image: 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=1920',
         cta: 'Comprar',
         href: '/products?category=fitness',
+        gradient: 'from-orange-600/90 via-red-600/80 to-rose-600/70',
     },
 ];
 
 const categories = [
-    { id: 1, name: 'Running', image: 'https://images.unsplash.com/photo-1476480862126-209bfaa8edc8?w=400', count: 128 },
-    { id: 2, name: 'Futebol', image: 'https://images.unsplash.com/photo-1579952363873-27f3bade9f55?w=400', count: 96 },
-    { id: 3, name: 'Basketball', image: 'https://images.unsplash.com/photo-1546519638-68e109498ffc?w=400', count: 84 },
-    { id: 4, name: 'Fitness', image: 'https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?w=400', count: 156 },
-    { id: 5, name: 'Natação', image: 'https://images.unsplash.com/photo-1530549387789-4c1017266635?w=400', count: 72 },
-    { id: 6, name: 'Tênis', image: 'https://images.unsplash.com/photo-1542144612-1b3641ec3459?w=400', count: 64 },
+    { id: 1, name: 'Running', slug: 'running', image: 'https://images.unsplash.com/photo-1476480862126-209bfaa8edc8?w=400', count: 128, emoji: '🏃' },
+    { id: 2, name: 'Futebol', slug: 'futebol', image: 'https://images.unsplash.com/photo-1579952363873-27f3bade9f55?w=400', count: 96, emoji: '⚽' },
+    { id: 3, name: 'Basquetebol', slug: 'basquetebol', image: 'https://images.unsplash.com/photo-1546519638-68e109498ffc?w=400', count: 84, emoji: '🏀' },
+    { id: 4, name: 'Fitness', slug: 'fitness', image: 'https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?w=400', count: 156, emoji: '💪' },
+    { id: 5, name: 'Natação', slug: 'natacao', image: 'https://images.unsplash.com/photo-1530549387789-4c1017266635?w=400', count: 72, emoji: '🏊' },
+    { id: 6, name: 'Ténis', slug: 'tenis', image: 'https://images.unsplash.com/photo-1542144612-1b3641ec3459?w=400', count: 64, emoji: '🎾' },
 ];
 
 const featuredProducts = [
@@ -70,10 +79,10 @@ const featuredProducts = [
         _id: '1',
         name: 'Nike Air Zoom Pegasus 41',
         slug: 'nike-air-zoom-pegasus-41',
-        description: 'Tênis de corrida premium',
+        description: 'Ténis de corrida premium',
         sku: 'NAZ41-001',
-        price: 799.90,
-        originalPrice: 999.90,
+        price: 45000,
+        originalPrice: 55000,
         images: [{ url: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=400', alt: 'Nike Pegasus', isPrimary: true }],
         rating: { average: 4.8, count: 256 },
         isFeatured: true,
@@ -86,7 +95,7 @@ const featuredProducts = [
         slug: 'adidas-ultraboost-23',
         description: 'Máximo conforto e energia',
         sku: 'AUB23-001',
-        price: 899.90,
+        price: 52000,
         images: [{ url: 'https://images.unsplash.com/photo-1606107557195-0e29a4b5b4aa?w=400', alt: 'Adidas Ultraboost', isPrimary: true }],
         rating: { average: 4.9, count: 189 },
         isFeatured: true,
@@ -95,13 +104,13 @@ const featuredProducts = [
     },
     {
         _id: '3',
-        name: 'Camiseta Dry-Fit Pro',
-        slug: 'camiseta-dry-fit-pro',
+        name: 'Camisola Dry-Fit Pro',
+        slug: 'camisola-dry-fit-pro',
         description: 'Tecnologia de secagem rápida',
         sku: 'CDF-001',
-        price: 149.90,
-        originalPrice: 199.90,
-        images: [{ url: 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=400', alt: 'Camiseta', isPrimary: true }],
+        price: 8500,
+        originalPrice: 12000,
+        images: [{ url: 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=400', alt: 'Camisola', isPrimary: true }],
         rating: { average: 4.6, count: 423 },
         isFeatured: false,
         inStock: true,
@@ -113,7 +122,7 @@ const featuredProducts = [
         slug: 'bola-futebol-official',
         description: 'Bola oficial de competição',
         sku: 'BFO-001',
-        price: 299.90,
+        price: 18500,
         images: [{ url: 'https://images.unsplash.com/photo-1579952363873-27f3bade9f55?w=400', alt: 'Bola', isPrimary: true }],
         rating: { average: 4.7, count: 156 },
         isFeatured: true,
@@ -123,24 +132,57 @@ const featuredProducts = [
 ];
 
 const features = [
-    { icon: Truck, title: 'Frete Grátis', description: 'Em compras acima de R$ 299' },
-    { icon: Shield, title: 'Garantia', description: '30 dias para troca' },
-    { icon: CreditCard, title: 'Parcelamento', description: 'Em até 12x sem juros' },
-    { icon: Headphones, title: 'Suporte 24/7', description: 'Estamos aqui para ajudar' },
+    { icon: Truck, title: 'Entrega em Angola', description: 'Para todas as províncias', color: 'from-blue-500 to-cyan-500' },
+    { icon: Shield, title: 'Garantia de 7 dias', description: 'Devolução garantida', color: 'from-green-500 to-emerald-500' },
+    { icon: CreditCard, title: 'Pagamentos Locais', description: 'Multicaixa & Mobile Money', color: 'from-violet-500 to-purple-500' },
+    { icon: Headphones, title: 'Suporte 24/7', description: '+244 923 456 789', color: 'from-orange-500 to-red-500' },
 ];
+
+const stats = [
+    { value: 5000, suffix: '+', label: 'Clientes Satisfeitos' },
+    { value: 18, suffix: '', label: 'Províncias de Angola' },
+    { value: 10000, suffix: '+', label: 'Produtos Disponíveis' },
+    { value: 99, suffix: '%', label: 'Entregas no Prazo' },
+];
+
+function AnimatedCounter({ value, suffix }: { value: number; suffix: string }) {
+    const count = useMotionValue(0);
+    const rounded = useTransform(count, Math.round);
+    const [displayValue, setDisplayValue] = useState(0);
+
+    useEffect(() => {
+        const animation = animate(count, value, { duration: 2 });
+        const unsubscribe = rounded.on('change', (v) => setDisplayValue(v));
+        return () => {
+            animation.stop();
+            unsubscribe();
+        };
+    }, [value, count, rounded]);
+
+    return (
+        <span className="text-4xl md:text-5xl font-bold bg-gradient-to-r from-violet-400 to-fuchsia-400 bg-clip-text text-transparent">
+            {displayValue.toLocaleString()}{suffix}
+        </span>
+    );
+}
 
 export default function HomePage() {
     return (
-        <div className="min-h-screen">
-            {/* Hero Section */}
+        <div className="min-h-screen overflow-hidden">
+            {/* Hero Section with Modern Glassmorphism */}
             <section className="relative">
-                <Carousel className="w-full">
+                <Carousel className="w-full" opts={{ loop: true }}>
                     <CarouselContent>
                         {heroSlides.map((slide, index) => (
                             <CarouselItem key={slide.id}>
-                                <div className="relative h-[70vh] min-h-[500px] max-h-[800px] overflow-hidden">
-                                    {/* Background Image */}
-                                    <div className="absolute inset-0">
+                                <div className="relative h-[85vh] min-h-[600px] max-h-[900px] overflow-hidden">
+                                    {/* Background Image with Parallax Effect */}
+                                    <motion.div
+                                        className="absolute inset-0"
+                                        initial={{ scale: 1.1 }}
+                                        animate={{ scale: 1 }}
+                                        transition={{ duration: 10, repeat: Infinity, repeatType: 'reverse' }}
+                                    >
                                         <Image
                                             src={slide.image}
                                             alt={slide.title}
@@ -148,42 +190,76 @@ export default function HomePage() {
                                             className="object-cover"
                                             priority={index === 0}
                                         />
-                                        <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/40 to-transparent" />
+                                    </motion.div>
+
+                                    {/* Gradient Overlay with Glassmorphism */}
+                                    <div className={`absolute inset-0 bg-gradient-to-r ${slide.gradient}`} />
+                                    <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
+
+                                    {/* Floating Orbs */}
+                                    <div className="absolute inset-0 overflow-hidden pointer-events-none">
+                                        <motion.div
+                                            className="absolute w-96 h-96 rounded-full bg-white/10 blur-3xl"
+                                            animate={{
+                                                x: [0, 100, 0],
+                                                y: [0, -50, 0],
+                                            }}
+                                            transition={{ duration: 8, repeat: Infinity }}
+                                            style={{ top: '20%', left: '60%' }}
+                                        />
+                                        <motion.div
+                                            className="absolute w-64 h-64 rounded-full bg-fuchsia-500/20 blur-3xl"
+                                            animate={{
+                                                x: [0, -80, 0],
+                                                y: [0, 80, 0],
+                                            }}
+                                            transition={{ duration: 10, repeat: Infinity }}
+                                            style={{ bottom: '30%', left: '10%' }}
+                                        />
                                     </div>
 
                                     {/* Content */}
                                     <div className="relative h-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center">
                                         <motion.div
-                                            initial={{ opacity: 0, x: -50 }}
-                                            animate={{ opacity: 1, x: 0 }}
-                                            transition={{ delay: 0.2 }}
-                                            className="max-w-xl text-white"
+                                            initial={{ opacity: 0, y: 50 }}
+                                            animate={{ opacity: 1, y: 0 }}
+                                            transition={{ delay: 0.3, duration: 0.8 }}
+                                            className="max-w-2xl text-white"
                                         >
-                                            <Badge className="mb-4 bg-violet-500/20 text-violet-300 border-violet-500/30">
-                                                <Sparkles className="mr-1 h-3 w-3" />
-                                                {slide.subtitle}
-                                            </Badge>
-                                            <h1 className="text-4xl md:text-6xl font-bold mb-4 leading-tight">
+                                            <motion.div
+                                                initial={{ opacity: 0, x: -30 }}
+                                                animate={{ opacity: 1, x: 0 }}
+                                                transition={{ delay: 0.5 }}
+                                            >
+                                                <Badge className="mb-6 px-4 py-2 text-sm bg-white/10 backdrop-blur-md text-white border-white/20 hover:bg-white/20">
+                                                    <Sparkles className="mr-2 h-4 w-4" />
+                                                    {slide.subtitle}
+                                                </Badge>
+                                            </motion.div>
+
+                                            <h1 className="text-5xl md:text-7xl font-bold mb-6 leading-[1.1] tracking-tight">
                                                 {slide.title}
                                             </h1>
-                                            <p className="text-lg text-zinc-300 mb-8">
+
+                                            <p className="text-lg md:text-xl text-white/80 mb-10 max-w-lg">
                                                 {slide.description}
                                             </p>
+
                                             <div className="flex flex-wrap gap-4">
                                                 <Button
                                                     size="lg"
-                                                    className="bg-gradient-to-r from-violet-500 to-purple-600 hover:from-violet-600 hover:to-purple-700 text-white shadow-lg shadow-violet-500/25"
+                                                    className="group bg-white text-zinc-900 hover:bg-white/90 shadow-2xl shadow-white/20 text-lg px-8 py-6"
                                                     asChild
                                                 >
                                                     <Link href={slide.href}>
                                                         {slide.cta}
-                                                        <ArrowRight className="ml-2 h-5 w-5" />
+                                                        <ArrowRight className="ml-2 h-5 w-5 group-hover:translate-x-1 transition-transform" />
                                                     </Link>
                                                 </Button>
                                                 <Button
                                                     size="lg"
                                                     variant="outline"
-                                                    className="border-white/30 text-white hover:bg-white/10"
+                                                    className="border-white/30 text-white hover:bg-white/10 backdrop-blur-sm text-lg px-8 py-6"
                                                     asChild
                                                 >
                                                     <Link href="/products">Ver Todos</Link>
@@ -195,52 +271,68 @@ export default function HomePage() {
                             </CarouselItem>
                         ))}
                     </CarouselContent>
-                    <CarouselPrevious className="left-4 bg-white/10 border-white/20 text-white hover:bg-white/20" />
-                    <CarouselNext className="right-4 bg-white/10 border-white/20 text-white hover:bg-white/20" />
+                    <CarouselPrevious className="left-6 h-12 w-12 bg-white/10 backdrop-blur-md border-white/20 text-white hover:bg-white/20" />
+                    <CarouselNext className="right-6 h-12 w-12 bg-white/10 backdrop-blur-md border-white/20 text-white hover:bg-white/20" />
                 </Carousel>
             </section>
 
-            {/* Features Bar */}
-            <section className="bg-zinc-50 dark:bg-zinc-900 border-b">
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-                    <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-                        {features.map((feature, index) => (
-                            <motion.div
-                                key={feature.title}
-                                initial={{ opacity: 0, y: 20 }}
-                                whileInView={{ opacity: 1, y: 0 }}
-                                transition={{ delay: index * 0.1 }}
-                                viewport={{ once: true }}
-                                className="flex items-center space-x-3"
-                            >
-                                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-violet-500/10 to-purple-500/10 flex items-center justify-center shrink-0">
-                                    <feature.icon className="h-5 w-5 text-violet-600" />
-                                </div>
-                                <div>
-                                    <h4 className="font-semibold text-sm">{feature.title}</h4>
-                                    <p className="text-xs text-muted-foreground">{feature.description}</p>
-                                </div>
-                            </motion.div>
-                        ))}
-                    </div>
+            {/* Features Bar - Modern Glassmorphism */}
+            <section className="relative -mt-16 z-10 px-4 sm:px-6 lg:px-8">
+                <div className="max-w-6xl mx-auto">
+                    <motion.div
+                        initial={{ opacity: 0, y: 30 }}
+                        whileInView={{ opacity: 1, y: 0 }}
+                        viewport={{ once: true }}
+                        className="bg-white/80 dark:bg-zinc-900/80 backdrop-blur-xl rounded-3xl shadow-2xl shadow-zinc-900/10 border border-white/20 p-6 md:p-8"
+                    >
+                        <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+                            {features.map((feature, index) => (
+                                <motion.div
+                                    key={feature.title}
+                                    initial={{ opacity: 0, y: 20 }}
+                                    whileInView={{ opacity: 1, y: 0 }}
+                                    transition={{ delay: index * 0.1 }}
+                                    viewport={{ once: true }}
+                                    className="flex items-center gap-4 group"
+                                >
+                                    <div className={`w-14 h-14 rounded-2xl bg-gradient-to-br ${feature.color} flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform`}>
+                                        <feature.icon className="h-6 w-6 text-white" />
+                                    </div>
+                                    <div>
+                                        <h4 className="font-bold text-sm">{feature.title}</h4>
+                                        <p className="text-xs text-muted-foreground">{feature.description}</p>
+                                    </div>
+                                </motion.div>
+                            ))}
+                        </div>
+                    </motion.div>
                 </div>
             </section>
 
-            {/* Categories Section */}
-            <section className="py-16">
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                    <div className="flex items-center justify-between mb-8">
+            {/* Categories Section - Modern Grid */}
+            <section className="py-24 px-4 sm:px-6 lg:px-8">
+                <div className="max-w-7xl mx-auto">
+                    <motion.div
+                        initial={{ opacity: 0, y: 20 }}
+                        whileInView={{ opacity: 1, y: 0 }}
+                        viewport={{ once: true }}
+                        className="flex items-end justify-between mb-12"
+                    >
                         <div>
-                            <h2 className="text-2xl md:text-3xl font-bold">Categorias</h2>
-                            <p className="text-muted-foreground mt-1">Encontre o que você precisa</p>
+                            <Badge variant="outline" className="mb-4 border-violet-500/30 text-violet-600">
+                                <Zap className="mr-1 h-3 w-3" />
+                                Categorias
+                            </Badge>
+                            <h2 className="text-3xl md:text-4xl font-bold">Explore por Categoria</h2>
+                            <p className="text-muted-foreground mt-2">Encontre exactamente o que precisa</p>
                         </div>
-                        <Button variant="ghost" asChild>
+                        <Button variant="ghost" className="hidden sm:flex" asChild>
                             <Link href="/categories">
                                 Ver Todas
                                 <ChevronRight className="ml-1 h-4 w-4" />
                             </Link>
                         </Button>
-                    </div>
+                    </motion.div>
 
                     <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
                         {categories.map((category, index) => (
@@ -250,20 +342,26 @@ export default function HomePage() {
                                 whileInView={{ opacity: 1, scale: 1 }}
                                 transition={{ delay: index * 0.05 }}
                                 viewport={{ once: true }}
+                                whileHover={{ y: -8 }}
                             >
-                                <Link href={`/products?category=${category.name.toLowerCase()}`}>
-                                    <Card className="group overflow-hidden hover:shadow-lg transition-all duration-300 border-0">
+                                <Link href={`/products?category=${category.slug}`}>
+                                    <Card className="group relative overflow-hidden border-0 bg-gradient-to-br from-zinc-100 to-zinc-50 dark:from-zinc-800 dark:to-zinc-900 hover:shadow-2xl transition-all duration-500">
                                         <div className="relative aspect-square overflow-hidden">
                                             <Image
                                                 src={category.image}
                                                 alt={category.name}
                                                 fill
-                                                className="object-cover transition-transform duration-500 group-hover:scale-110"
+                                                className="object-cover transition-transform duration-700 group-hover:scale-125"
                                             />
-                                            <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" />
+                                            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+
+                                            {/* Hover Overlay */}
+                                            <div className="absolute inset-0 bg-violet-600/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+
                                             <div className="absolute bottom-0 left-0 right-0 p-4 text-white">
-                                                <h3 className="font-semibold">{category.name}</h3>
-                                                <p className="text-sm text-zinc-300">{category.count} produtos</p>
+                                                <span className="text-2xl mb-1 block">{category.emoji}</span>
+                                                <h3 className="font-bold text-lg">{category.name}</h3>
+                                                <p className="text-sm text-white/70">{category.count} produtos</p>
                                             </div>
                                         </div>
                                     </Card>
@@ -275,113 +373,196 @@ export default function HomePage() {
             </section>
 
             {/* Featured Products Section */}
-            <section className="py-16 bg-zinc-50 dark:bg-zinc-900">
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                    <div className="flex items-center justify-between mb-8">
+            <section className="py-24 px-4 sm:px-6 lg:px-8 bg-gradient-to-b from-zinc-50 to-white dark:from-zinc-900 dark:to-zinc-950">
+                <div className="max-w-7xl mx-auto">
+                    <motion.div
+                        initial={{ opacity: 0, y: 20 }}
+                        whileInView={{ opacity: 1, y: 0 }}
+                        viewport={{ once: true }}
+                        className="flex items-end justify-between mb-12"
+                    >
                         <div>
-                            <h2 className="text-2xl md:text-3xl font-bold">Produtos em Destaque</h2>
-                            <p className="text-muted-foreground mt-1">Os mais populares da semana</p>
+                            <Badge variant="outline" className="mb-4 border-amber-500/30 text-amber-600">
+                                <Trophy className="mr-1 h-3 w-3" />
+                                Mais Vendidos
+                            </Badge>
+                            <h2 className="text-3xl md:text-4xl font-bold">Produtos em Destaque</h2>
+                            <p className="text-muted-foreground mt-2">Os favoritos dos nossos clientes em Angola</p>
                         </div>
-                        <Button variant="ghost" asChild>
+                        <Button variant="ghost" className="hidden sm:flex" asChild>
                             <Link href="/products?featured=true">
                                 Ver Todos
                                 <ChevronRight className="ml-1 h-4 w-4" />
                             </Link>
                         </Button>
-                    </div>
+                    </motion.div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
                         {featuredProducts.map((product, index) => (
-                            <ProductCard
-                                key={product._id}
-                                product={product as any}
-                                index={index}
-                            />
+                            <ProductCard key={product._id} product={product as any} index={index} />
                         ))}
                     </div>
                 </div>
             </section>
 
-            {/* CTA Banner */}
-            <section className="py-20">
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            {/* Stats Section - Modern Design */}
+            <section className="py-24 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
+                {/* Background */}
+                <div className="absolute inset-0 bg-gradient-to-r from-violet-600 via-purple-600 to-fuchsia-600" />
+                <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxnIGZpbGw9IiNmZmYiIGZpbGwtb3BhY2l0eT0iMC4xIj48cGF0aCBkPSJNMzYgMzRjMC0yLjIgMS44LTQgNC00czQgMS44IDQgNC0xLjggNC00IDQtNC0xLjgtNC00eiIvPjwvZz48L2c+PC9zdmc+')] opacity-30" />
+
+                <div className="max-w-7xl mx-auto relative">
                     <motion.div
                         initial={{ opacity: 0, y: 30 }}
                         whileInView={{ opacity: 1, y: 0 }}
                         viewport={{ once: true }}
-                        className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-violet-600 to-purple-700 p-8 md:p-12"
+                        className="text-center mb-16"
                     >
-                        {/* Background Pattern */}
-                        <div className="absolute inset-0 opacity-10">
-                            <div className="absolute top-0 left-0 w-96 h-96 bg-white rounded-full blur-3xl -translate-x-1/2 -translate-y-1/2" />
-                            <div className="absolute bottom-0 right-0 w-96 h-96 bg-white rounded-full blur-3xl translate-x-1/2 translate-y-1/2" />
-                        </div>
+                        <h2 className="text-3xl md:text-5xl font-bold text-white mb-4">
+                            Números que Falam por Si
+                        </h2>
+                        <p className="text-white/70 text-lg max-w-2xl mx-auto">
+                            A confiança de milhares de clientes em toda Angola
+                        </p>
+                    </motion.div>
 
-                        <div className="relative flex flex-col md:flex-row items-center justify-between gap-8">
-                            <div className="text-white text-center md:text-left">
-                                <Badge className="mb-4 bg-white/10 border-white/20 text-white">
-                                    <Star className="mr-1 h-3 w-3 fill-current" />
+                    <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
+                        {stats.map((stat, index) => (
+                            <motion.div
+                                key={stat.label}
+                                initial={{ opacity: 0, y: 30 }}
+                                whileInView={{ opacity: 1, y: 0 }}
+                                transition={{ delay: index * 0.1 }}
+                                viewport={{ once: true }}
+                                className="text-center"
+                            >
+                                <div className="bg-white/10 backdrop-blur-md rounded-3xl p-8 border border-white/20">
+                                    <AnimatedCounter value={stat.value} suffix={stat.suffix} />
+                                    <p className="text-white/80 mt-3 text-sm font-medium">{stat.label}</p>
+                                </div>
+                            </motion.div>
+                        ))}
+                    </div>
+                </div>
+            </section>
+
+            {/* CTA Banner - Premium Design */}
+            <section className="py-24 px-4 sm:px-6 lg:px-8">
+                <div className="max-w-6xl mx-auto">
+                    <motion.div
+                        initial={{ opacity: 0, y: 30 }}
+                        whileInView={{ opacity: 1, y: 0 }}
+                        viewport={{ once: true }}
+                        className="relative overflow-hidden rounded-[2.5rem] bg-zinc-900 p-10 md:p-16"
+                    >
+                        {/* Decorative Elements */}
+                        <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-gradient-to-bl from-violet-500/30 to-transparent rounded-full blur-3xl" />
+                        <div className="absolute bottom-0 left-0 w-[400px] h-[400px] bg-gradient-to-tr from-fuchsia-500/20 to-transparent rounded-full blur-3xl" />
+
+                        <div className="relative flex flex-col lg:flex-row items-center justify-between gap-10">
+                            <div className="text-white text-center lg:text-left max-w-xl">
+                                <Badge className="mb-6 bg-gradient-to-r from-violet-500 to-fuchsia-500 border-0 text-white px-4 py-1.5">
+                                    <Star className="mr-2 h-4 w-4 fill-current" />
                                     Oferta Especial
                                 </Badge>
-                                <h2 className="text-3xl md:text-4xl font-bold mb-4">
-                                    Ganhe 15% OFF na Primeira Compra
+                                <h2 className="text-4xl md:text-5xl font-bold mb-6 leading-tight">
+                                    Ganhe{' '}
+                                    <span className="bg-gradient-to-r from-violet-400 to-fuchsia-400 bg-clip-text text-transparent">
+                                        15% OFF
+                                    </span>
+                                    {' '}na Primeira Compra
                                 </h2>
-                                <p className="text-violet-200 max-w-lg">
-                                    Cadastre-se agora e receba um cupom exclusivo de desconto para usar em
-                                    qualquer produto da loja.
+                                <p className="text-zinc-400 text-lg mb-8">
+                                    Crie a sua conta agora e receba um cupão exclusivo de desconto válido para qualquer produto. Válido em toda Angola!
                                 </p>
+                                <div className="flex flex-wrap gap-4 justify-center lg:justify-start">
+                                    <Button
+                                        size="lg"
+                                        className="bg-gradient-to-r from-violet-500 to-fuchsia-500 hover:from-violet-600 hover:to-fuchsia-600 text-white shadow-xl shadow-violet-500/25 text-lg px-8 py-6"
+                                        asChild
+                                    >
+                                        <Link href="/register">
+                                            Criar Conta Grátis
+                                            <ArrowRight className="ml-2 h-5 w-5" />
+                                        </Link>
+                                    </Button>
+                                </div>
                             </div>
-                            <Button
-                                size="lg"
-                                className="bg-white text-violet-600 hover:bg-zinc-100 shadow-xl shrink-0"
-                                asChild
-                            >
-                                <Link href="/register">
-                                    Criar Conta Grátis
-                                    <ArrowRight className="ml-2 h-5 w-5" />
-                                </Link>
-                            </Button>
+
+                            {/* Floating Cards */}
+                            <div className="relative hidden lg:block w-80 h-80">
+                                <motion.div
+                                    animate={{ y: [0, -15, 0] }}
+                                    transition={{ duration: 3, repeat: Infinity }}
+                                    className="absolute top-0 right-0 w-56 h-72 bg-gradient-to-br from-violet-500 to-fuchsia-600 rounded-3xl shadow-2xl p-6 text-white"
+                                >
+                                    <Package className="w-10 h-10 mb-4" />
+                                    <p className="text-2xl font-bold">Kz 5,000</p>
+                                    <p className="text-white/70 text-sm">Desconto disponível</p>
+                                </motion.div>
+                                <motion.div
+                                    animate={{ y: [0, 15, 0] }}
+                                    transition={{ duration: 3.5, repeat: Infinity }}
+                                    className="absolute bottom-0 left-0 w-48 h-48 bg-white/10 backdrop-blur-xl rounded-3xl border border-white/20 p-5 text-white"
+                                >
+                                    <MapPin className="w-8 h-8 mb-3 text-violet-400" />
+                                    <p className="font-bold">18 Províncias</p>
+                                    <p className="text-white/60 text-sm">Entrega em toda Angola</p>
+                                </motion.div>
+                            </div>
                         </div>
                     </motion.div>
                 </div>
             </section>
 
-            {/* Testimonials */}
-            <section className="py-16 bg-zinc-50 dark:bg-zinc-900">
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                    <div className="text-center mb-12">
-                        <h2 className="text-2xl md:text-3xl font-bold">O que nossos clientes dizem</h2>
-                        <p className="text-muted-foreground mt-2">Milhares de clientes satisfeitos</p>
-                    </div>
+            {/* Testimonials - Modern Cards */}
+            <section className="py-24 px-4 sm:px-6 lg:px-8 bg-gradient-to-b from-white to-zinc-50 dark:from-zinc-950 dark:to-zinc-900">
+                <div className="max-w-7xl mx-auto">
+                    <motion.div
+                        initial={{ opacity: 0, y: 20 }}
+                        whileInView={{ opacity: 1, y: 0 }}
+                        viewport={{ once: true }}
+                        className="text-center mb-16"
+                    >
+                        <Badge variant="outline" className="mb-4 border-green-500/30 text-green-600">
+                            <Star className="mr-1 h-3 w-3 fill-current" />
+                            Testemunhos
+                        </Badge>
+                        <h2 className="text-3xl md:text-4xl font-bold">O que dizem os nossos clientes</h2>
+                        <p className="text-muted-foreground mt-2">Milhares de clientes satisfeitos em Angola</p>
+                    </motion.div>
 
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                         {[
-                            { name: 'João Silva', role: 'Corredor de Maratona', text: 'Qualidade excepcional! Os tênis que comprei são os melhores que já usei.', rating: 5 },
-                            { name: 'Maria Santos', role: 'Personal Trainer', text: 'Roupas com ótimo caimento e durabilidade. Recomendo para todos meus alunos.', rating: 5 },
-                            { name: 'Pedro Costa', role: 'Jogador de Futebol', text: 'Entrega super rápida e atendimento excelente. Voltarei a comprar com certeza!', rating: 5 },
+                            { name: 'João Sebastião', location: 'Luanda', text: 'Qualidade excepcional! Os ténis que comprei são os melhores que já usei. Entrega super rápida em Luanda.', rating: 5, avatar: 'JS' },
+                            { name: 'Maria Santos', location: 'Benguela', text: 'Roupas com óptimo caimento e durabilidade. Pagamento por Multicaixa foi muito fácil!', rating: 5, avatar: 'MS' },
+                            { name: 'Pedro Afonso', location: 'Huambo', text: 'Entrega chegou bem embalada até ao Huambo. O suporte ao cliente é excelente. Voltarei a comprar!', rating: 5, avatar: 'PA' },
                         ].map((testimonial, index) => (
                             <motion.div
                                 key={testimonial.name}
-                                initial={{ opacity: 0, y: 20 }}
+                                initial={{ opacity: 0, y: 30 }}
                                 whileInView={{ opacity: 1, y: 0 }}
                                 transition={{ delay: index * 0.1 }}
                                 viewport={{ once: true }}
                             >
-                                <Card className="h-full">
-                                    <CardContent className="p-6">
-                                        <div className="flex items-center space-x-1 mb-4">
+                                <Card className="h-full border-0 bg-white dark:bg-zinc-900 shadow-xl hover:shadow-2xl transition-shadow">
+                                    <CardContent className="p-8">
+                                        <div className="flex items-center space-x-1 mb-6">
                                             {Array.from({ length: testimonial.rating }).map((_, i) => (
-                                                <Star key={i} className="h-4 w-4 fill-amber-400 text-amber-400" />
+                                                <Star key={i} className="h-5 w-5 fill-amber-400 text-amber-400" />
                                             ))}
                                         </div>
-                                        <p className="text-muted-foreground mb-4">&quot;{testimonial.text}&quot;</p>
-                                        <div className="flex items-center space-x-3">
-                                            <div className="w-10 h-10 rounded-full bg-gradient-to-br from-violet-500 to-purple-600 flex items-center justify-center text-white font-semibold">
-                                                {testimonial.name.charAt(0)}
+                                        <p className="text-muted-foreground mb-8 text-lg leading-relaxed">&quot;{testimonial.text}&quot;</p>
+                                        <div className="flex items-center gap-4">
+                                            <div className="w-14 h-14 rounded-full bg-gradient-to-br from-violet-500 to-fuchsia-600 flex items-center justify-center text-white font-bold text-lg">
+                                                {testimonial.avatar}
                                             </div>
                                             <div>
-                                                <p className="font-semibold text-sm">{testimonial.name}</p>
-                                                <p className="text-xs text-muted-foreground">{testimonial.role}</p>
+                                                <p className="font-bold">{testimonial.name}</p>
+                                                <div className="flex items-center gap-1 text-sm text-muted-foreground">
+                                                    <MapPin className="w-3 h-3" />
+                                                    {testimonial.location}, Angola
+                                                </div>
                                             </div>
                                         </div>
                                     </CardContent>

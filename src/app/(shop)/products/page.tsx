@@ -35,6 +35,7 @@ import {
 } from '@/components/ui/accordion';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ProductCard } from '@/components/products/product-card';
+import { formatCurrency } from '@/lib/utils';
 
 // Mock data - replace with API call
 const mockProducts = [
@@ -42,10 +43,10 @@ const mockProducts = [
         _id: '1',
         name: 'Nike Air Zoom Pegasus 41',
         slug: 'nike-air-zoom-pegasus-41',
-        description: 'Tênis de corrida premium com tecnologia Air Zoom',
+        description: 'Ténis de corrida premium com tecnologia Air Zoom',
         sku: 'NAZ41-001',
-        price: 799.90,
-        originalPrice: 999.90,
+        price: 45000,
+        originalPrice: 55000,
         brand: 'Nike',
         images: [{ url: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=400', alt: 'Nike Pegasus', isPrimary: true }],
         rating: { average: 4.8, count: 256 },
@@ -59,7 +60,7 @@ const mockProducts = [
         slug: 'adidas-ultraboost-23',
         description: 'Máximo conforto e energia com tecnologia Boost',
         sku: 'AUB23-001',
-        price: 899.90,
+        price: 52000,
         brand: 'Adidas',
         images: [{ url: 'https://images.unsplash.com/photo-1606107557195-0e29a4b5b4aa?w=400', alt: 'Adidas Ultraboost', isPrimary: true }],
         rating: { average: 4.9, count: 189 },
@@ -69,14 +70,14 @@ const mockProducts = [
     },
     {
         _id: '3',
-        name: 'Camiseta Dry-Fit Pro',
-        slug: 'camiseta-dry-fit-pro',
+        name: 'Camisola Dry-Fit Pro',
+        slug: 'camisola-dry-fit-pro',
         description: 'Tecnologia de secagem rápida para máximo desempenho',
         sku: 'CDF-001',
-        price: 149.90,
-        originalPrice: 199.90,
+        price: 8500,
+        originalPrice: 12000,
         brand: 'Nike',
-        images: [{ url: 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=400', alt: 'Camiseta', isPrimary: true }],
+        images: [{ url: 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=400', alt: 'Camisola', isPrimary: true }],
         rating: { average: 4.6, count: 423 },
         isFeatured: false,
         inStock: true,
@@ -88,7 +89,7 @@ const mockProducts = [
         slug: 'bola-futebol-official',
         description: 'Bola oficial de competição FIFA Quality Pro',
         sku: 'BFO-001',
-        price: 299.90,
+        price: 18500,
         brand: 'Adidas',
         images: [{ url: 'https://images.unsplash.com/photo-1579952363873-27f3bade9f55?w=400', alt: 'Bola', isPrimary: true }],
         rating: { average: 4.7, count: 156 },
@@ -98,13 +99,13 @@ const mockProducts = [
     },
     {
         _id: '5',
-        name: 'Short Running Performance',
-        slug: 'short-running-performance',
-        description: 'Short leve e respirável para corrida',
+        name: 'Calção Running Performance',
+        slug: 'calçao-running-performance',
+        description: 'Calção leve e respirável para corrida',
         sku: 'SRP-001',
-        price: 129.90,
+        price: 7500,
         brand: 'Puma',
-        images: [{ url: 'https://images.unsplash.com/photo-1591195853828-11db59a44f6b?w=400', alt: 'Short', isPrimary: true }],
+        images: [{ url: 'https://images.unsplash.com/photo-1591195853828-11db59a44f6b?w=400', alt: 'Calção', isPrimary: true }],
         rating: { average: 4.5, count: 89 },
         isFeatured: false,
         inStock: true,
@@ -112,12 +113,12 @@ const mockProducts = [
     },
     {
         _id: '6',
-        name: 'Mochila Esportiva Pro',
-        slug: 'mochila-esportiva-pro',
-        description: 'Mochila resistente com compartimento para tênis',
+        name: 'Mochila Desportiva Pro',
+        slug: 'mochila-desportiva-pro',
+        description: 'Mochila resistente com compartimento para ténis',
         sku: 'MEP-001',
-        price: 249.90,
-        originalPrice: 299.90,
+        price: 15000,
+        originalPrice: 18000,
         brand: 'Under Armour',
         images: [{ url: 'https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=400', alt: 'Mochila', isPrimary: true }],
         rating: { average: 4.4, count: 112 },
@@ -127,25 +128,25 @@ const mockProducts = [
     },
     {
         _id: '7',
-        name: 'Tênis Basketball Air Max',
-        slug: 'tenis-basketball-air-max',
-        description: 'Performance e estilo para as quadras',
+        name: 'Ténis Basquetebol Air Max',
+        slug: 'tenis-basquetebol-air-max',
+        description: 'Performance e estilo para os campos',
         sku: 'TBA-001',
-        price: 699.90,
+        price: 42000,
         brand: 'Nike',
-        images: [{ url: 'https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?w=400', alt: 'Basketball', isPrimary: true }],
+        images: [{ url: 'https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?w=400', alt: 'Basquetebol', isPrimary: true }],
         rating: { average: 4.7, count: 78 },
         isFeatured: true,
         inStock: false,
-        category: { _id: '5', name: 'Basketball', slug: 'basketball' },
+        category: { _id: '5', name: 'Basquetebol', slug: 'basquetebol' },
     },
     {
         _id: '8',
         name: 'Luvas de Treino Pro',
         slug: 'luvas-treino-pro',
-        description: 'Proteção e aderência para seu treino',
+        description: 'Protecção e aderência para o seu treino',
         sku: 'LTP-001',
-        price: 89.90,
+        price: 5500,
         brand: 'Everlast',
         images: [{ url: 'https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?w=400', alt: 'Luvas', isPrimary: true }],
         rating: { average: 4.3, count: 234 },
@@ -159,7 +160,7 @@ const categories = [
     { id: 'running', name: 'Running', count: 128 },
     { id: 'fitness', name: 'Fitness', count: 96 },
     { id: 'futebol', name: 'Futebol', count: 84 },
-    { id: 'basketball', name: 'Basketball', count: 72 },
+    { id: 'basquetebol', name: 'Basquetebol', count: 72 },
     { id: 'acessorios', name: 'Acessórios', count: 156 },
 ];
 
@@ -185,7 +186,7 @@ export default function ProductsPage() {
     const [isLoading, setIsLoading] = useState(true);
     const [searchQuery, setSearchQuery] = useState(searchParams.get('search') || '');
     const [sortBy, setSortBy] = useState('newest');
-    const [priceRange, setPriceRange] = useState([0, 1000]);
+    const [priceRange, setPriceRange] = useState([0, 100000]);
     const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
     const [selectedBrands, setSelectedBrands] = useState<string[]>([]);
     const [selectedRatings, setSelectedRatings] = useState<number[]>([]);
@@ -252,11 +253,11 @@ export default function ProductsPage() {
         selectedBrands.length +
         selectedRatings.length +
         (inStockOnly ? 1 : 0) +
-        (priceRange[0] > 0 || priceRange[1] < 1000 ? 1 : 0);
+        (priceRange[0] > 0 || priceRange[1] < 100000 ? 1 : 0);
 
     const clearFilters = () => {
         setSearchQuery('');
-        setPriceRange([0, 1000]);
+        setPriceRange([0, 100000]);
         setSelectedCategories([]);
         setSelectedBrands([]);
         setSelectedRatings([]);
@@ -272,13 +273,13 @@ export default function ProductsPage() {
                     value={priceRange}
                     onValueChange={setPriceRange}
                     min={0}
-                    max={1000}
-                    step={10}
+                    max={100000}
+                    step={1000}
                     className="mb-2"
                 />
                 <div className="flex items-center justify-between text-sm text-muted-foreground">
-                    <span>R$ {priceRange[0]}</span>
-                    <span>R$ {priceRange[1]}</span>
+                    <span>{formatCurrency(priceRange[0])}</span>
+                    <span>{formatCurrency(priceRange[1])}</span>
                 </div>
             </div>
 
