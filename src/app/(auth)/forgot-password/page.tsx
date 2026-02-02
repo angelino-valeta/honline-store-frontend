@@ -12,6 +12,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { toast } from 'sonner';
+import { authService } from '@/services/auth-service';
 
 const forgotPasswordSchema = z.object({
     email: z.string().email('Email inválido'),
@@ -34,12 +35,16 @@ export default function ForgotPasswordPage() {
 
     const onSubmit = async (data: ForgotPasswordFormData) => {
         setIsSubmitting(true);
-        // Simulate API call
-        await new Promise((resolve) => setTimeout(resolve, 2000));
-        setIsSubmitting(false);
-        setIsSubmitted(true);
-        setSubmittedEmail(data.email);
-        toast.success('Email de recuperação enviado!');
+        try {
+            await authService.forgotPassword(data.email);
+            setIsSubmitted(true);
+            setSubmittedEmail(data.email);
+            toast.success('Email de recuperação enviado!');
+        } catch (error) {
+            toast.error('Erro ao enviar email. Tente novamente.');
+        } finally {
+            setIsSubmitting(false);
+        }
     };
 
     return (

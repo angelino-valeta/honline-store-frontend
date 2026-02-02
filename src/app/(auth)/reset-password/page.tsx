@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -13,6 +13,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { toast } from 'sonner';
+import { authService } from '@/services/auth-service';
 
 const resetPasswordSchema = z.object({
     password: z.string()
@@ -32,6 +33,8 @@ export default function ResetPasswordPage() {
     const [showConfirmPassword, setShowConfirmPassword] = useState(false);
     const [isSubmitting, setIsSubmitting] = useState(false);
     const router = useRouter();
+    const searchParams = useSearchParams();
+    const token = searchParams.get('token') || '';
 
     const {
         register,
@@ -51,12 +54,20 @@ export default function ResetPasswordPage() {
     ];
 
     const onSubmit = async (data: ResetPasswordFormData) => {
+        if (!token) {
+            toast.error('Token de recuperação inválido ou expirado.');
+            return;
+        }
         setIsSubmitting(true);
-        // Simulate API call
-        await new Promise((resolve) => setTimeout(resolve, 2000));
-        setIsSubmitting(false);
-        toast.success('Senha alterada com sucesso!');
-        router.push('/login');
+        try {
+            await authService.resetPassword(token, data.password);
+            toast.success('Senha alterada com sucesso!');
+            router.push('/login');
+        } catch (error) {
+            toast.error('Erro ao alterar senha. O link pode ter expirado.');
+        } finally {
+            setIsSubmitting(false);
+        }
     };
 
     return (

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useCallback } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -36,8 +36,27 @@ import {
 import { Skeleton } from '@/components/ui/skeleton';
 import { ProductCard } from '@/components/products/product-card';
 import { formatCurrency } from '@/lib/utils';
+import { productService, ProductFilters } from '@/services/product-service';
+import { Product } from '@/types';
 
-// Mock data - replace with API call
+// Product item interface for both API and mock data
+interface ProductItem {
+    _id: string;
+    name: string;
+    slug: string;
+    description: string;
+    sku: string;
+    price: number;
+    originalPrice?: number;
+    brand: string;
+    images: Array<{ url: string; alt?: string; isPrimary: boolean }>;
+    rating: { average: number; count: number };
+    isFeatured: boolean;
+    inStock: boolean;
+    category: { _id: string; name: string; slug: string };
+}
+
+// Mock data - used as fallback when API is unavailable
 const mockProducts = [
     {
         _id: '1',
@@ -191,16 +210,61 @@ export default function ProductsPage() {
     const [selectedBrands, setSelectedBrands] = useState<string[]>([]);
     const [selectedRatings, setSelectedRatings] = useState<number[]>([]);
     const [inStockOnly, setInStockOnly] = useState(false);
+    const [products, setProducts] = useState<ProductItem[]>(mockProducts as ProductItem[]);
+    const [pagination, setPagination] = useState({ page: 1, limit: 12, total: 0, pages: 0 });
 
-    // Simulate loading
+    // Fetch products from API
+    const fetchProducts = useCallback(async () => {
+        setIsLoading(true);
+        try {
+            const filters: ProductFilters = {
+                page: pagination.page,
+                limit: pagination.limit,
+                search: searchQuery || undefined,
+                inStock: inStockOnly || undefined,
+                minPrice: priceRange[0] > 0 ? priceRange[0] : undefined,
+                maxPrice: priceRange[1] < 100000 ? priceRange[1] : undefined,
+                category: selectedCategories[0] || undefined,
+                brand: selectedBrands[0] || undefined,
+                sortBy: sortBy === 'price-asc' || sortBy === 'price-desc' ? 'price' : sortBy === 'rating' ? 'rating' : undefined,
+                sortOrder: sortBy === 'price-asc' ? 'asc' : sortBy === 'price-desc' ? 'desc' : undefined,
+            };
+
+            const response = await productService.getProducts(filters);
+            // Map API response to match our product format
+            const mappedProducts = response.products.map((p: Product) => ({
+                _id: p._id,
+                name: p.name,
+                slug: p.slug,
+                description: p.description,
+                sku: p.sku,
+                price: p.price,
+                originalPrice: p.originalPrice,
+                brand: p.brand,
+                images: p.images,
+                rating: p.rating,
+                isFeatured: p.isFeatured,
+                inStock: p.inStock ?? (p.stock?.quantity > 0),
+                category: p.category,
+            })) as ProductItem[];
+            setProducts(mappedProducts.length > 0 ? mappedProducts : mockProducts as ProductItem[]);
+            setPagination(response.pagination);
+        } catch (error) {
+            console.log('API unavailable, using mock data:', error);
+            setProducts(mockProducts as ProductItem[]);
+        } finally {
+            setIsLoading(false);
+        }
+    }, [searchQuery, priceRange, selectedCategories, selectedBrands, inStockOnly, sortBy, pagination.page, pagination.limit]);
+
+    // Fetch on mount and when filters change
     useEffect(() => {
-        const timer = setTimeout(() => setIsLoading(false), 800);
-        return () => clearTimeout(timer);
-    }, []);
+        fetchProducts();
+    }, [fetchProducts]);
 
-    // Filter products
+    // Filter products (client-side fallback when API doesn't support all filters)
     const filteredProducts = useMemo(() => {
-        return mockProducts.filter((product) => {
+        return products.filter((product) => {
             // Search
             if (searchQuery && !product.name.toLowerCase().includes(searchQuery.toLowerCase())) {
                 return false;
@@ -227,7 +291,7 @@ export default function ProductsPage() {
             }
             return true;
         });
-    }, [searchQuery, priceRange, selectedCategories, selectedBrands, inStockOnly, selectedRatings]);
+    }, [products, searchQuery, priceRange, selectedCategories, selectedBrands, inStockOnly, selectedRatings]);
 
     // Sort products
     const sortedProducts = useMemo(() => {
