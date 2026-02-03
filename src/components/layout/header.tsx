@@ -73,7 +73,7 @@ export function Header() {
     return (
         <>
             {/* Soft UI Style Navbar */}
-            <div className="fixed top-0 left-0 right-0 z-50 px-4 py-3">
+            <div className="fixed top-0 left-0 right-0 z-50 px-4 pt-3">
                 <motion.header
                     initial={{ y: -100, opacity: 0 }}
                     animate={{ y: 0, opacity: 1 }}
@@ -448,9 +448,6 @@ export function Header() {
                     </div>
                 </motion.header>
             </div>
-
-            {/* Spacer to prevent content from going under fixed navbar */}
-            <div className="h-20" />
 
             {/* Cart Sheet */}
             <CartSheet />

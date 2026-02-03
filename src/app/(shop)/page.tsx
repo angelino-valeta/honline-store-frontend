@@ -175,7 +175,7 @@ export default function HomePage() {
                     <CarouselContent>
                         {heroSlides.map((slide, index) => (
                             <CarouselItem key={slide.id}>
-                                <div className="relative h-[85vh] min-h-[600px] max-h-[900px] overflow-hidden">
+                                <div className="relative h-screen min-h-[700px] max-h-[1000px] overflow-hidden">
                                     {/* Background Image with Parallax Effect */}
                                     <motion.div
                                         className="absolute inset-0"
