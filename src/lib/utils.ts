@@ -50,9 +50,10 @@ export function formatCurrency(
   try {
     let formatted = new Intl.NumberFormat(formatter.locale, formatter.options).format(amount);
 
-    // For AOA, use "Kz" instead of "AOA" symbol for better readability
+    // For AOA, ensure we show "Kz" instead of "AOA" symbol
     if (currency === 'AOA' && showSymbol) {
-      formatted = formatted.replace('AOA', '').trim() + ' Kz';
+      // Remove any existing currency symbols (AOA, Kz, etc) and add just "Kz"
+      formatted = formatted.replace(/AOA|Kz/gi, '').trim() + ' Kz';
     }
 
     return formatted;
