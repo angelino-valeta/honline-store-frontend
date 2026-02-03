@@ -57,9 +57,9 @@ const socialLinks = [
 ];
 
 const features = [
-    { icon: Truck, title: 'Frete Grátis', description: 'Em compras acima de R$ 299' },
-    { icon: Shield, title: 'Compra Segura', description: 'Seus dados protegidos' },
-    { icon: CreditCard, title: 'Parcelamento', description: 'Em até 12x sem juros' },
+    { icon: Truck, title: 'Frete Grátis', description: 'Acima de 50.000 Kz' },
+    { icon: Shield, title: 'Compra Segura', description: 'Dados protegidos' },
+    { icon: CreditCard, title: 'Parcelamento', description: 'Até 12x sem juros' },
 ];
 
 export function Footer() {
@@ -200,23 +200,23 @@ export function Footer() {
 
                     {/* Contact Info */}
                     <div>
-                        <h4 className="font-semibold mb-4">Contato</h4>
+                        <h4 className="font-semibold mb-4">Contacto</h4>
                         <ul className="space-y-3">
                             <li className="flex items-start space-x-3">
                                 <MapPin className="h-5 w-5 text-violet-400 shrink-0 mt-0.5" />
                                 <span className="text-sm text-zinc-400">
-                                    Av. Exemplo, 1234
+                                    Talatona, Via S10
                                     <br />
-                                    São Paulo - SP
+                                    Luanda, Angola
                                 </span>
                             </li>
                             <li className="flex items-center space-x-3">
                                 <Phone className="h-5 w-5 text-violet-400 shrink-0" />
-                                <span className="text-sm text-zinc-400">(11) 99999-9999</span>
+                                <span className="text-sm text-zinc-400">+244 923 456 789</span>
                             </li>
                             <li className="flex items-center space-x-3">
                                 <Mail className="h-5 w-5 text-violet-400 shrink-0" />
-                                <span className="text-sm text-zinc-400">contato@cassilosport.com</span>
+                                <span className="text-sm text-zinc-400">geral@cassilosport.ao</span>
                             </li>
                         </ul>
                     </div>
