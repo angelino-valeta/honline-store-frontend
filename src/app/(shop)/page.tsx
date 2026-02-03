@@ -259,7 +259,7 @@ export default function HomePage() {
                                                 <Button
                                                     size="lg"
                                                     variant="outline"
-                                                    className="border-white/30 text-white hover:bg-white/10 backdrop-blur-sm text-lg px-8 py-6"
+                                                    className="border-2 border-white/40 bg-white/10 text-white hover:bg-white/20 hover:border-white/60 backdrop-blur-sm text-lg px-8 py-6"
                                                     asChild
                                                 >
                                                     <Link href="/products">Ver Todos</Link>
