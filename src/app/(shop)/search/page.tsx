@@ -283,7 +283,7 @@ function SearchContent() {
     );
 
     return (
-        <div className="min-h-screen bg-zinc-50 dark:bg-zinc-950 py-28">
+        <div className="min-h-screen bg-zinc-50 dark:bg-zinc-950 pt-28">
             {/* Search Header */}
             <section className="bg-white dark:bg-zinc-900 border-b sticky top-0 z-40">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">

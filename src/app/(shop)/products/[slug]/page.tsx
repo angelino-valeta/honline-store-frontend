@@ -148,7 +148,7 @@ export default function ProductDetailPage() {
         product.stock.quantity <= product.stock.minStock;
 
     return (
-        <div className="min-h-screen bg-background">
+        <div className="min-h-screen bg-background pt-28">
             {/* Breadcrumb */}
             <div className="border-b">
                 <div className="container max-w-6xl mx-auto px-4 py-3">

@@ -272,7 +272,7 @@ export default function CheckoutPage() {
     // Payment processing step
     if (currentStep === 4 && paymentData) {
         return (
-            <div className="min-h-screen bg-gradient-to-b from-background to-muted/30 py-8">
+            <div className="min-h-screen bg-gradient-to-b from-background to-muted/30 pt-28 pb-8">
                 <div className="container max-w-xl mx-auto px-4">
                     <Card>
                         <CardHeader>
@@ -327,7 +327,7 @@ export default function CheckoutPage() {
     }
 
     return (
-        <div className="min-h-screen bg-gradient-to-b from-background to-muted/30 py-8">
+        <div className="min-h-screen bg-gradient-to-b from-background to-muted/30 pt-28 pb-8">
             <div className="container max-w-6xl mx-auto px-4">
                 {/* Header */}
                 <div className="mb-8">
