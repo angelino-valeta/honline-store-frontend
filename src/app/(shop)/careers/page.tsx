@@ -49,7 +49,7 @@ export default function CareersPage() {
     return (
         <div className="min-h-screen bg-zinc-50 dark:bg-zinc-950">
             {/* Hero */}
-            <section className="bg-gradient-to-br from-violet-600 to-purple-700 py-20">
+            <section className="bg-gradient-to-br from-violet-600 to-purple-700 pt-28 py-20">
                 <div className="max-w-4xl mx-auto px-4 text-center">
                     <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
                         <Badge className="mb-4 bg-white/10 backdrop-blur-md text-white border-white/20">

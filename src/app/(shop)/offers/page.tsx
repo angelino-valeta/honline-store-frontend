@@ -52,7 +52,7 @@ export default function OffersPage() {
     return (
         <div className="min-h-screen bg-zinc-50 dark:bg-zinc-950">
             {/* Hero Section */}
-            <section className="relative bg-gradient-to-br from-violet-600 via-purple-600 to-fuchsia-600 py-20">
+            <section className="relative bg-gradient-to-br from-violet-600 via-purple-600 to-fuchsia-600 pt-28 py-20">
                 <div className="absolute inset-0 overflow-hidden">
                     <motion.div
                         className="absolute w-96 h-96 rounded-full bg-white/10 blur-3xl"

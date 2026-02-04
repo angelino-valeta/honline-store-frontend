@@ -13,7 +13,7 @@ export default function PrivacyPage() {
     return (
         <div className="min-h-screen bg-zinc-50 dark:bg-zinc-950">
             {/* Hero */}
-            <section className="py-16 px-4 sm:px-6 lg:px-8 bg-gradient-to-br from-violet-600 to-purple-700">
+            <section className="pt-28 py-16 px-4 sm:px-6 lg:px-8 bg-gradient-to-br from-violet-600 to-purple-700">
                 <div className="max-w-4xl mx-auto text-center text-white">
                     <Badge className="mb-4 bg-white/10 border-white/20 text-white">
                         <Shield className="h-3 w-3 mr-1" />

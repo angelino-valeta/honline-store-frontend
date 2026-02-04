@@ -275,7 +275,7 @@ function CategoryContent() {
     return (
         <div className="min-h-screen bg-zinc-50 dark:bg-zinc-950">
             {/* Hero Section */}
-            <section className="relative h-[300px] overflow-hidden">
+            <section className="relative h-[300px] pt-28 overflow-hidden">
                 <Image
                     src={category.image}
                     alt={category.name}
