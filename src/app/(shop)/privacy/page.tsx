@@ -4,8 +4,12 @@ import { motion } from 'framer-motion';
 import Link from 'next/link';
 import { Shield, ArrowLeft } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
+import { useStoreSettings } from '@/stores/store-settings-store';
 
 export default function PrivacyPage() {
+    const { settings } = useStoreSettings();
+    const storeName = settings.identity?.name || 'Minha Loja';
+
     return (
         <div className="min-h-screen bg-zinc-50 dark:bg-zinc-950">
             {/* Hero */}
@@ -35,7 +39,7 @@ export default function PrivacyPage() {
                     >
                         <h2>1. Introdução</h2>
                         <p>
-                            A Cassilo Sport está comprometida com a proteção da privacidade dos seus utilizadores. Esta Política de Privacidade explica como recolhemos, utilizamos, armazenamos e protegemos as suas informações pessoais quando utiliza a nossa plataforma.
+                            A {storeName} está comprometida com a proteção da privacidade dos seus utilizadores. Esta Política de Privacidade explica como recolhemos, utilizamos, armazenamos e protegemos as suas informações pessoais quando utiliza a nossa plataforma.
                         </p>
 
                         <h2>2. Informações que Recolhemos</h2>
@@ -68,7 +72,7 @@ export default function PrivacyPage() {
 
                         <h2>4. Partilha de Informações</h2>
                         <p>
-                            A Cassilo Sport não vende as suas informações pessoais a terceiros. Podemos partilhar informações com:
+                            A {storeName} não vende as suas informações pessoais a terceiros. Podemos partilhar informações com:
                         </p>
                         <ul>
                             <li><strong>Prestadores de serviços:</strong> empresas de entrega, processadores de pagamento</li>

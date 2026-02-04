@@ -8,6 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { useStoreSettings } from '@/stores/store-settings-store';
 
 const blogPosts = [
     {
@@ -51,6 +52,9 @@ const blogPosts = [
 const categories = ['Todos', 'Dicas', 'Saúde', 'Moda', 'Treino', 'Notícias'];
 
 export default function BlogPage() {
+    const { settings } = useStoreSettings();
+    const storeName = settings.identity?.name || 'Minha Loja';
+
     return (
         <div className="min-h-screen bg-zinc-50 dark:bg-zinc-950 py-12">
             <div className="max-w-6xl mx-auto px-4">
@@ -61,7 +65,7 @@ export default function BlogPage() {
                     className="text-center mb-12"
                 >
                     <Badge className="mb-4 bg-violet-100 text-violet-700 dark:bg-violet-900/30 dark:text-violet-400">
-                        Blog Cassilo Sport
+                        Blog {storeName}
                     </Badge>
                     <h1 className="text-4xl font-bold mb-4">Artigos e Novidades</h1>
                     <p className="text-muted-foreground max-w-2xl mx-auto">

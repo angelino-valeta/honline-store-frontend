@@ -15,6 +15,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { useStoreSettings } from '@/stores/store-settings-store';
 
 const stats = [
     { value: '5,000+', label: 'Clientes Satisfeitos' },
@@ -69,6 +70,9 @@ const team = [
 ];
 
 export default function AboutPage() {
+    const { settings } = useStoreSettings();
+    const storeName = settings.identity?.name || 'Minha Loja';
+
     return (
         <div className="min-h-screen bg-zinc-50 dark:bg-zinc-950">
             {/* Hero Section */}
@@ -90,7 +94,7 @@ export default function AboutPage() {
                         <h1 className="text-4xl md:text-6xl font-bold mb-6">
                             Sobre a{' '}
                             <span className="text-transparent bg-clip-text bg-gradient-to-r from-white to-violet-200">
-                                Cassilo Sport
+                                {storeName}
                             </span>
                         </h1>
                         <p className="text-xl text-white/80 max-w-3xl mx-auto mb-8">
@@ -152,7 +156,7 @@ export default function AboutPage() {
                             </h2>
                             <div className="space-y-4 text-muted-foreground">
                                 <p>
-                                    A Cassilo Sport nasceu em 2018, quando o nosso fundador, António Cassilo,
+                                    A {storeName} nasceu em 2018, quando o nosso fundador, António Cassilo,
                                     percebeu a dificuldade que os atletas angolanos enfrentavam para encontrar
                                     equipamento desportivo de qualidade no país.
                                 </p>
@@ -182,7 +186,7 @@ export default function AboutPage() {
                             <div className="aspect-square rounded-2xl overflow-hidden shadow-2xl">
                                 <Image
                                     src="https://images.unsplash.com/photo-1517466787929-bc90951d0974?w=800"
-                                    alt="Cassilo Sport Store"
+                                    alt={`${storeName} Store`}
                                     fill
                                     className="object-cover"
                                 />
@@ -207,7 +211,7 @@ export default function AboutPage() {
                     >
                         <h2 className="text-3xl md:text-4xl font-bold mb-4">Os Nossos Valores</h2>
                         <p className="text-muted-foreground max-w-2xl mx-auto">
-                            Princípios que guiam tudo o que fazemos na Cassilo Sport
+                            Princípios que guiam tudo o que fazemos na {storeName}
                         </p>
                     </motion.div>
 

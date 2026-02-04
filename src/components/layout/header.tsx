@@ -358,7 +358,7 @@ export function Header() {
                                                     <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-violet-500 via-purple-500 to-fuchsia-500 flex items-center justify-center shadow-lg shadow-violet-500/30">
                                                         <span className="text-white font-bold text-xl">C</span>
                                                     </div>
-                                                    <span className="text-xl font-bold">Cassilo Sport</span>
+                                                    <span className="text-xl font-bold">{storeName}</span>
                                                 </div>
                                             </div>
 

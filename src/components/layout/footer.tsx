@@ -251,7 +251,7 @@ export function Footer() {
                         ))}
                     </div>
                     <p className="text-xs text-zinc-500 text-center">
-                        © {new Date().getFullYear()} Cassilo Sport. Todos os direitos reservados.
+                        © {new Date().getFullYear()} {storeName}. Todos os direitos reservados.
                     </p>
                     <Button
                         variant="ghost"

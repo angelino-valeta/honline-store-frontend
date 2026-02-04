@@ -4,8 +4,12 @@ import { motion } from 'framer-motion';
 import Link from 'next/link';
 import { FileText, ArrowLeft } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
+import { useStoreSettings } from '@/stores/store-settings-store';
 
 export default function TermsPage() {
+    const { settings } = useStoreSettings();
+    const storeName = settings.identity?.name || 'Minha Loja';
+
     return (
         <div className="min-h-screen bg-zinc-50 dark:bg-zinc-950">
             {/* Hero */}
@@ -35,13 +39,13 @@ export default function TermsPage() {
                     >
                         <h2>1. Aceitação dos Termos</h2>
                         <p>
-                            Ao aceder e utilizar a plataforma Cassilo Sport (doravante "Plataforma"), o utilizador concorda em cumprir e estar vinculado aos presentes Termos e Condições de utilização. Se não concordar com qualquer parte destes termos, não deverá utilizar a nossa Plataforma.
+                            Ao aceder e utilizar a plataforma {storeName} (doravante "Plataforma"), o utilizador concorda em cumprir e estar vinculado aos presentes Termos e Condições de utilização. Se não concordar com qualquer parte destes termos, não deverá utilizar a nossa Plataforma.
                         </p>
 
                         <h2>2. Definições</h2>
                         <p>Para efeitos destes Termos e Condições:</p>
                         <ul>
-                            <li><strong>"Cassilo Sport"</strong> refere-se à empresa proprietária da plataforma, com sede em Luanda, Angola.</li>
+                            <li><strong>"{storeName}"</strong> refere-se à empresa proprietária da plataforma, com sede em Luanda, Angola.</li>
                             <li><strong>"Utilizador"</strong> refere-se a qualquer pessoa que aceda ou utilize a Plataforma.</li>
                             <li><strong>"Produtos"</strong> refere-se a todos os artigos disponíveis para compra na Plataforma.</li>
                             <li><strong>"Conta"</strong> refere-se ao registo pessoal do utilizador na Plataforma.</li>
@@ -54,7 +58,7 @@ export default function TermsPage() {
 
                         <h2>4. Produtos e Preços</h2>
                         <p>
-                            Todos os preços apresentados estão em Kwanzas Angolanos (AOA/Kz) e incluem IVA quando aplicável. A Cassilo Sport reserva-se o direito de alterar preços sem aviso prévio. O preço aplicável será sempre o exibido no momento da confirmação da compra.
+                            Todos os preços apresentados estão em Kwanzas Angolanos (AOA/Kz) e incluem IVA quando aplicável. A {storeName} reserva-se o direito de alterar preços sem aviso prévio. O preço aplicável será sempre o exibido no momento da confirmação da compra.
                         </p>
                         <p>
                             Fazemos todos os esforços para garantir que as descrições e imagens dos produtos são precisas. No entanto, não garantimos que as cores exibidas no seu dispositivo correspondam exatamente às cores reais dos produtos.
@@ -62,7 +66,7 @@ export default function TermsPage() {
 
                         <h2>5. Processamento de Pedidos</h2>
                         <p>
-                            A confirmação da receção do pedido não constitui aceitação do mesmo. A Cassilo Sport reserva-se o direito de recusar ou cancelar qualquer pedido por razões que incluem, mas não se limitam a:
+                            A confirmação da receção do pedido não constitui aceitação do mesmo. A {storeName} reserva-se o direito de recusar ou cancelar qualquer pedido por razões que incluem, mas não se limitam a:
                         </p>
                         <ul>
                             <li>Erro no preço ou descrição do produto</li>
@@ -103,22 +107,22 @@ export default function TermsPage() {
 
                         <h2>9. Garantia</h2>
                         <p>
-                            Todos os produtos vendidos pela Cassilo Sport beneficiam da garantia legal aplicável em Angola. Defeitos de fabrico são cobertos pela garantia do fabricante.
+                            Todos os produtos vendidos pela {storeName} beneficiam da garantia legal aplicável em Angola. Defeitos de fabrico são cobertos pela garantia do fabricante.
                         </p>
 
                         <h2>10. Propriedade Intelectual</h2>
                         <p>
-                            Todo o conteúdo da Plataforma, incluindo textos, imagens, logotipos e design, é propriedade da Cassilo Sport ou dos seus licenciadores e está protegido por direitos de autor e outras leis de propriedade intelectual.
+                            Todo o conteúdo da Plataforma, incluindo textos, imagens, logotipos e design, é propriedade da {storeName} ou dos seus licenciadores e está protegido por direitos de autor e outras leis de propriedade intelectual.
                         </p>
 
                         <h2>11. Limitação de Responsabilidade</h2>
                         <p>
-                            A Cassilo Sport não será responsável por danos indiretos, incidentais, especiais ou consequenciais resultantes do uso ou incapacidade de uso da Plataforma ou dos produtos adquiridos.
+                            A {storeName} não será responsável por danos indiretos, incidentais, especiais ou consequenciais resultantes do uso ou incapacidade de uso da Plataforma ou dos produtos adquiridos.
                         </p>
 
                         <h2>12. Alterações aos Termos</h2>
                         <p>
-                            A Cassilo Sport reserva-se o direito de modificar estes Termos e Condições a qualquer momento. As alterações entram em vigor imediatamente após a sua publicação na Plataforma. O uso continuado da Plataforma constitui aceitação dos termos modificados.
+                            A {storeName} reserva-se o direito de modificar estes Termos e Condições a qualquer momento. As alterações entram em vigor imediatamente após a sua publicação na Plataforma. O uso continuado da Plataforma constitui aceitação dos termos modificados.
                         </p>
 
                         <h2>13. Lei Aplicável</h2>

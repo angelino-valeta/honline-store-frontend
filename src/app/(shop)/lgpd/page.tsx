@@ -6,6 +6,7 @@ import { Scale, Shield, Eye, Database, UserCheck, Lock, Mail, FileText } from 'l
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { useStoreSettings } from '@/stores/store-settings-store';
 
 const rights = [
     { icon: Eye, title: 'Acesso', desc: 'Direito de saber quais dados temos sobre si' },
@@ -15,6 +16,9 @@ const rights = [
 ];
 
 export default function LGPDPage() {
+    const { settings } = useStoreSettings();
+    const storeName = settings.identity?.name || 'Minha Loja';
+
     return (
         <div className="min-h-screen bg-zinc-50 dark:bg-zinc-950 py-12">
             <div className="max-w-4xl mx-auto px-4">
@@ -32,7 +36,7 @@ export default function LGPDPage() {
                     </Badge>
                     <h1 className="text-3xl font-bold mb-4">Proteção de Dados Pessoais</h1>
                     <p className="text-muted-foreground max-w-2xl mx-auto">
-                        A Cassilo Sport está comprometida com a proteção dos seus dados pessoais,
+                        A {storeName} está comprometida com a proteção dos seus dados pessoais,
                         em conformidade com as leis de proteção de dados de Angola.
                     </p>
                 </motion.div>

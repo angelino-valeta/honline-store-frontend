@@ -14,6 +14,7 @@ import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { toast } from 'sonner';
 import { authService } from '@/services/auth-service';
+import { useStoreSettings } from '@/stores/store-settings-store';
 
 const resetPasswordSchema = z.object({
     password: z.string()
@@ -35,6 +36,8 @@ export default function ResetPasswordPage() {
     const router = useRouter();
     const searchParams = useSearchParams();
     const token = searchParams.get('token') || '';
+    const { settings } = useStoreSettings();
+    const storeName = settings.identity?.name || 'Minha Loja';
 
     const {
         register,
@@ -100,7 +103,7 @@ export default function ResetPasswordPage() {
                             <span className="text-white font-bold text-xl">C</span>
                         </div>
                         <span className="text-xl font-bold bg-gradient-to-r from-violet-600 to-purple-600 bg-clip-text text-transparent">
-                            Cassilo Sport
+                            {storeName}
                         </span>
                     </Link>
 

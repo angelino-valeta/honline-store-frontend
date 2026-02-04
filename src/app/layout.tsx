@@ -8,33 +8,73 @@ const inter = Inter({
   variable: "--font-inter",
 });
 
-export const metadata: Metadata = {
-  title: {
-    default: "Cassilo Sport - Artigos Esportivos",
-    template: "%s | Cassilo Sport",
-  },
-  description: "Sua loja online de artigos esportivos. Qualidade, variedade e os melhores preços para você praticar seu esporte favorito.",
-  keywords: ["esporte", "tênis", "roupas esportivas", "futebol", "running", "fitness", "cassilo sport"],
-  authors: [{ name: "Cassilo Sport" }],
-  creator: "Cassilo Sport",
-  openGraph: {
-    type: "website",
-    locale: "pt_BR",
-    url: "https://cassilosport.com",
-    siteName: "Cassilo Sport",
-    title: "Cassilo Sport - Artigos Esportivos",
-    description: "Sua loja online de artigos esportivos. Qualidade, variedade e os melhores preços.",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Cassilo Sport - Artigos Esportivos",
-    description: "Sua loja online de artigos esportivos.",
-  },
-  robots: {
-    index: true,
-    follow: true,
-  },
+// Default fallback values
+const defaultMetadata = {
+  storeName: "Minha Loja",
+  tagline: "Sua loja online",
+  description: "Sua loja online com os melhores produtos e preços.",
+  keywords: ["loja", "online", "produtos", "compras"],
+  locale: "pt_AO",
+  url: "https://example.com",
 };
+
+// Fetch settings from API with fallback
+async function getStoreSettings() {
+  try {
+    const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000/api';
+    const res = await fetch(`${apiUrl}/settings`, {
+      next: { revalidate: 300 }, // Cache for 5 minutes
+    });
+
+    if (!res.ok) {
+      return null;
+    }
+
+    return await res.json();
+  } catch {
+    // If API is unavailable, return null to use fallbacks
+    return null;
+  }
+}
+
+export async function generateMetadata(): Promise<Metadata> {
+  const settings = await getStoreSettings();
+
+  // Use settings if available, otherwise use defaults
+  const storeName = settings?.identity?.name || defaultMetadata.storeName;
+  const tagline = settings?.identity?.tagline || defaultMetadata.tagline;
+  const description = settings?.identity?.description || defaultMetadata.description;
+  const keywords = settings?.seo?.keywords?.split(',').map((k: string) => k.trim()) || defaultMetadata.keywords;
+  const locale = settings?.localization?.language === 'pt-BR' ? 'pt_BR' : 'pt_AO';
+
+  return {
+    title: {
+      default: `${storeName} - ${tagline}`,
+      template: `%s | ${storeName}`,
+    },
+    description,
+    keywords: [...keywords, storeName.toLowerCase()],
+    authors: [{ name: storeName }],
+    creator: storeName,
+    openGraph: {
+      type: "website",
+      locale,
+      url: defaultMetadata.url,
+      siteName: storeName,
+      title: `${storeName} - ${tagline}`,
+      description,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${storeName} - ${tagline}`,
+      description,
+    },
+    robots: {
+      index: true,
+      follow: true,
+    },
+  };
+}
 
 export default function RootLayout({
   children,
@@ -42,7 +82,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="pt-BR" suppressHydrationWarning>
+    <html lang="pt-AO" suppressHydrationWarning>
       <body className={`${inter.variable} font-sans antialiased`}>
         <Providers>{children}</Providers>
       </body>

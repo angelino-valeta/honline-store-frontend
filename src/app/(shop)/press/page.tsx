@@ -7,24 +7,7 @@ import { Newspaper, Download, Mail, Camera, Award, Calendar } from 'lucide-react
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-
-const pressReleases = [
-    {
-        title: 'Cassilo Sport Expande Operações para Benguela',
-        date: '15 Jan 2026',
-        category: 'Expansão',
-    },
-    {
-        title: 'Parceria com Federação Angolana de Atletismo Anunciada',
-        date: '10 Jan 2026',
-        category: 'Parceria',
-    },
-    {
-        title: 'Cassilo Sport Atinge 50.000 Clientes',
-        date: '5 Jan 2026',
-        category: 'Marco',
-    },
-];
+import { useStoreSettings } from '@/stores/store-settings-store';
 
 const awards = [
     { year: '2025', title: 'Melhor E-commerce de Desporto em Angola' },
@@ -32,6 +15,27 @@ const awards = [
 ];
 
 export default function PressPage() {
+    const { settings } = useStoreSettings();
+    const storeName = settings.identity?.name || 'Minha Loja';
+
+    const pressReleases = [
+        {
+            title: `${storeName} Expande Operações para Benguela`,
+            date: '15 Jan 2026',
+            category: 'Expansão',
+        },
+        {
+            title: 'Parceria com Federação Angolana de Atletismo Anunciada',
+            date: '10 Jan 2026',
+            category: 'Parceria',
+        },
+        {
+            title: `${storeName} Atinge 50.000 Clientes`,
+            date: '5 Jan 2026',
+            category: 'Marco',
+        },
+    ];
+
     return (
         <div className="min-h-screen bg-zinc-50 dark:bg-zinc-950 py-12">
             <div className="max-w-5xl mx-auto px-4">
@@ -46,7 +50,7 @@ export default function PressPage() {
                     </div>
                     <h1 className="text-3xl font-bold mb-4">Imprensa</h1>
                     <p className="text-muted-foreground max-w-2xl mx-auto">
-                        Sala de imprensa da Cassilo Sport. Encontre comunicados, recursos de marca e contactos para media.
+                        Sala de imprensa da {storeName}. Encontre comunicados, recursos de marca e contactos para media.
                     </p>
                 </motion.div>
 
