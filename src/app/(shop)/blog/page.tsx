@@ -56,7 +56,7 @@ export default function BlogPage() {
     const storeName = settings.identity?.name || 'Minha Loja';
 
     return (
-        <div className="min-h-screen bg-zinc-50 dark:bg-zinc-950 py-12">
+        <div className="min-h-screen bg-zinc-50 dark:bg-zinc-950 pt-28 py-12">
             <div className="max-w-6xl mx-auto px-4">
                 {/* Header */}
                 <motion.div

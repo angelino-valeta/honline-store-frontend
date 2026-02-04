@@ -122,7 +122,7 @@ export default function CartPage() {
     }
 
     return (
-        <div className="min-h-screen bg-gradient-to-b from-background to-muted/30 py-8">
+        <div className="min-h-screen bg-gradient-to-b from-background to-muted/30 pt-28 py-8">
             <div className="container max-w-6xl mx-auto px-4">
                 {/* Header */}
                 <div className="mb-8">

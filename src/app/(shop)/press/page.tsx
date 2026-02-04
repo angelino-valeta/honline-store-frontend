@@ -37,7 +37,7 @@ export default function PressPage() {
     ];
 
     return (
-        <div className="min-h-screen bg-zinc-50 dark:bg-zinc-950 py-12">
+        <div className="min-h-screen bg-zinc-50 dark:bg-zinc-950 pt-28 py-12">
             <div className="max-w-5xl mx-auto px-4">
                 {/* Header */}
                 <motion.div
