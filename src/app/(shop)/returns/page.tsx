@@ -220,7 +220,7 @@ export default function ReturnsPage() {
                                         <Button size="lg" variant="secondary" asChild>
                                             <Link href="/contact">Contactar Suporte</Link>
                                         </Button>
-                                        <Button size="lg" variant="outline" className="border-white text-white hover:bg-white/10" asChild>
+                                        <Button size="lg" className="bg-white/10 border-2 border-white text-white hover:bg-white/20" asChild>
                                             <Link href="/faq">Ver FAQ Completa</Link>
                                         </Button>
                                     </div>
