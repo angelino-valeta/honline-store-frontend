@@ -4,6 +4,7 @@ import React, { useState, useEffect, createContext, useContext } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Toaster } from 'sonner';
 import { useAuthStore } from '@/stores/auth-store';
+import { StoreSettingsProvider } from '@/components/providers/store-settings-provider';
 
 // Query client configuration
 const queryClient = new QueryClient({
@@ -77,7 +78,9 @@ export function Providers({ children }: ProvidersProps) {
     return (
         <QueryClientProvider client={queryClient}>
             <ThemeContext.Provider value={{ theme, toggleTheme, setTheme }}>
-                {children}
+                <StoreSettingsProvider>
+                    {children}
+                </StoreSettingsProvider>
                 <Toaster
                     position="top-right"
                     richColors

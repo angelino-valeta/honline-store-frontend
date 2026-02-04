@@ -18,6 +18,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Separator } from '@/components/ui/separator';
+import { useStoreSettings } from '@/stores/store-settings-store';
 
 const footerLinks = {
     shop: [
@@ -63,6 +64,17 @@ const features = [
 ];
 
 export function Footer() {
+    const { settings } = useStoreSettings();
+    const storeName = settings.identity?.name || 'Minha Loja';
+    const storeDescription = settings.identity?.description || 'Sua loja online.';
+
+    const dynamicSocialLinks = [
+        { icon: Facebook, href: settings.social?.facebook || '#', label: 'Facebook', show: !!settings.social?.facebook },
+        { icon: Instagram, href: settings.social?.instagram || '#', label: 'Instagram', show: !!settings.social?.instagram },
+        { icon: Twitter, href: settings.social?.twitter || '#', label: 'Twitter', show: !!settings.social?.twitter },
+        { icon: Youtube, href: settings.social?.youtube || '#', label: 'YouTube', show: !!settings.social?.youtube },
+    ];
+
     const scrollToTop = () => {
         window.scrollTo({ top: 0, behavior: 'smooth' });
     };
@@ -104,11 +116,10 @@ export function Footer() {
                             <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-violet-500 to-purple-600 flex items-center justify-center">
                                 <span className="text-white font-bold text-xl">C</span>
                             </div>
-                            <span className="text-xl font-bold">Cassilo Sport</span>
+                            <span className="text-xl font-bold">{storeName}</span>
                         </Link>
                         <p className="text-zinc-400 text-sm leading-relaxed">
-                            Sua loja online de artigos esportivos. Qualidade, variedade e os melhores preços
-                            para você praticar seu esporte favorito.
+                            {storeDescription}
                         </p>
 
                         {/* Newsletter */}
@@ -131,7 +142,7 @@ export function Footer() {
 
                         {/* Social Links */}
                         <div className="flex space-x-2">
-                            {socialLinks.map((social) => (
+                            {dynamicSocialLinks.filter(s => s.show).map((social) => (
                                 <Button
                                     key={social.label}
                                     variant="ghost"

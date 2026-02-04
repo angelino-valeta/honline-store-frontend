@@ -34,6 +34,7 @@ import { useAuthStore } from '@/stores/auth-store';
 import { useCartStore } from '@/stores/cart-store';
 import { useTheme } from '@/components/providers';
 import { CartSheet } from '@/components/cart/cart-sheet';
+import { useStoreSettings } from '@/stores/store-settings-store';
 
 const navLinks = [
     { href: '/', label: 'Início' },
@@ -52,8 +53,10 @@ export function Header() {
     const { user, isAuthenticated, logout } = useAuthStore();
     const { getItemCount, openCart } = useCartStore();
     const { theme, toggleTheme } = useTheme();
+    const { settings } = useStoreSettings();
 
     const itemCount = getItemCount();
+    const storeName = settings.identity?.name || 'Minha Loja';
 
     useEffect(() => {
         const handleScroll = () => {
@@ -102,7 +105,7 @@ export function Header() {
                                     <div className="absolute inset-0 rounded-xl bg-gradient-to-br from-violet-500 to-fuchsia-500 blur-lg opacity-30 -z-10" />
                                 </motion.div>
                                 <span className="text-xl font-bold bg-gradient-to-r from-zinc-800 via-zinc-600 to-zinc-800 dark:from-white dark:via-zinc-300 dark:to-white bg-clip-text text-transparent hidden sm:block">
-                                    Cassilo Sport
+                                    {storeName}
                                 </span>
                             </Link>
 
