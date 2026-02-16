@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
     Search,
@@ -57,6 +58,8 @@ export function Header() {
 
     const itemCount = getItemCount();
     const storeName = settings.identity?.name || 'Minha Loja';
+    const logoUrl = settings.identity?.logo || '';
+    const primaryColor = settings.branding?.primaryColor || '#8B5CF6';
 
     useEffect(() => {
         const handleScroll = () => {
@@ -98,11 +101,25 @@ export function Header() {
                                     whileTap={{ scale: 0.95 }}
                                     className="relative"
                                 >
-                                    <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-violet-500 via-purple-500 to-fuchsia-500 flex items-center justify-center shadow-lg shadow-violet-500/30">
-                                        <span className="text-white font-bold text-xl">C</span>
-                                    </div>
+                                    {logoUrl ? (
+                                        <Image
+                                            src={logoUrl}
+                                            alt={storeName}
+                                            width={40}
+                                            height={40}
+                                            className="w-10 h-10 rounded-xl object-contain"
+                                            unoptimized
+                                        />
+                                    ) : (
+                                        <div
+                                            className="w-10 h-10 rounded-xl flex items-center justify-center shadow-lg"
+                                            style={{ backgroundColor: primaryColor, boxShadow: `0 10px 15px -3px ${primaryColor}40` }}
+                                        >
+                                            <span className="text-white font-bold text-xl">{storeName.charAt(0)}</span>
+                                        </div>
+                                    )}
                                     {/* Soft glow effect */}
-                                    <div className="absolute inset-0 rounded-xl bg-gradient-to-br from-violet-500 to-fuchsia-500 blur-lg opacity-30 -z-10" />
+                                    <div className="absolute inset-0 rounded-xl blur-lg opacity-30 -z-10" style={{ backgroundColor: primaryColor }} />
                                 </motion.div>
                                 <span className="text-xl font-bold bg-gradient-to-r from-zinc-800 via-zinc-600 to-zinc-800 dark:from-white dark:via-zinc-300 dark:to-white bg-clip-text text-transparent hidden sm:block">
                                     {storeName}
@@ -226,7 +243,8 @@ export function Header() {
                                             <motion.span
                                                 initial={{ scale: 0 }}
                                                 animate={{ scale: 1 }}
-                                                className="absolute -top-1 -right-1 h-5 w-5 rounded-full bg-gradient-to-r from-violet-500 to-fuchsia-500 text-white text-[10px] flex items-center justify-center font-bold shadow-lg shadow-violet-500/30"
+                                                className="absolute -top-1 -right-1 h-5 w-5 rounded-full text-white text-[10px] flex items-center justify-center font-bold shadow-lg"
+                                                style={{ backgroundColor: primaryColor, boxShadow: `0 10px 15px -3px ${primaryColor}40` }}
                                             >
                                                 {itemCount > 9 ? '9+' : itemCount}
                                             </motion.span>
@@ -329,7 +347,8 @@ export function Header() {
                                         <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
                                             <Button
                                                 asChild
-                                                className="h-9 rounded-xl bg-gradient-to-r from-violet-500 via-purple-500 to-fuchsia-500 hover:from-violet-600 hover:via-purple-600 hover:to-fuchsia-600 text-white shadow-lg shadow-violet-500/25 border-0"
+                                                className="h-9 rounded-xl text-white shadow-lg border-0 hover:opacity-90 transition-opacity"
+                                                style={{ backgroundColor: primaryColor, boxShadow: `0 10px 15px -3px ${primaryColor}30` }}
                                             >
                                                 <Link href="/register" className="text-sm font-medium">Criar Conta</Link>
                                             </Button>
@@ -355,9 +374,23 @@ export function Header() {
                                             {/* Mobile Menu Header */}
                                             <div className="p-6 border-b border-zinc-100 dark:border-zinc-800">
                                                 <div className="flex items-center space-x-3">
-                                                    <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-violet-500 via-purple-500 to-fuchsia-500 flex items-center justify-center shadow-lg shadow-violet-500/30">
-                                                        <span className="text-white font-bold text-xl">C</span>
-                                                    </div>
+                                                    {logoUrl ? (
+                                                        <Image
+                                                            src={logoUrl}
+                                                            alt={storeName}
+                                                            width={40}
+                                                            height={40}
+                                                            className="w-10 h-10 rounded-xl object-contain"
+                                                            unoptimized
+                                                        />
+                                                    ) : (
+                                                        <div
+                                                            className="w-10 h-10 rounded-xl flex items-center justify-center shadow-lg"
+                                                            style={{ backgroundColor: primaryColor }}
+                                                        >
+                                                            <span className="text-white font-bold text-xl">{storeName.charAt(0)}</span>
+                                                        </div>
+                                                    )}
                                                     <span className="text-xl font-bold">{storeName}</span>
                                                 </div>
                                             </div>
@@ -433,7 +466,8 @@ export function Header() {
                                                             </Link>
                                                         </Button>
                                                         <Button
-                                                            className="w-full rounded-xl bg-gradient-to-r from-violet-500 via-purple-500 to-fuchsia-500 hover:from-violet-600 hover:via-purple-600 hover:to-fuchsia-600 shadow-lg shadow-violet-500/25"
+                                                            className="w-full rounded-xl text-white shadow-lg hover:opacity-90 transition-opacity"
+                                                            style={{ backgroundColor: primaryColor, boxShadow: `0 10px 15px -3px ${primaryColor}30` }}
                                                             asChild
                                                         >
                                                             <Link href="/register" onClick={() => setMobileMenuOpen(false)}>

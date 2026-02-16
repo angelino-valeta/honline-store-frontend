@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import Image from 'next/image';
 import { motion } from 'framer-motion';
 import {
     Facebook,
@@ -57,16 +58,20 @@ const socialLinks = [
     { icon: Youtube, href: 'https://youtube.com', label: 'YouTube' },
 ];
 
-const features = [
-    { icon: Truck, title: 'Frete Grátis', description: 'Acima de 50.000 Kz' },
+const defaultFeatures = [
+    { icon: Truck, title: 'Frete Grátis', description: '' },
     { icon: Shield, title: 'Compra Segura', description: 'Dados protegidos' },
     { icon: CreditCard, title: 'Parcelamento', description: 'Até 12x sem juros' },
 ];
 
 export function Footer() {
-    const { settings } = useStoreSettings();
+    const { settings, formatCurrency } = useStoreSettings();
     const storeName = settings.identity?.name || 'Minha Loja';
     const storeDescription = settings.identity?.description || 'Sua loja online.';
+    const logoUrl = settings.identity?.logo || '';
+    const primaryColor = settings.branding?.primaryColor || '#8B5CF6';
+    const contact = settings.contact;
+    const shipping = settings.shipping;
 
     const dynamicSocialLinks = [
         { icon: Facebook, href: settings.social?.facebook || '#', label: 'Facebook', show: !!settings.social?.facebook },
@@ -85,24 +90,31 @@ export function Footer() {
             <div className="border-b border-zinc-800">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                        {features.map((feature, index) => (
-                            <motion.div
-                                key={feature.title}
-                                initial={{ opacity: 0, y: 20 }}
-                                whileInView={{ opacity: 1, y: 0 }}
-                                transition={{ delay: index * 0.1 }}
-                                viewport={{ once: true }}
-                                className="flex items-center space-x-4"
-                            >
-                                <div className="w-12 h-12 rounded-xl bg-violet-500/10 flex items-center justify-center">
-                                    <feature.icon className="h-6 w-6 text-violet-400" />
-                                </div>
-                                <div>
-                                    <h4 className="font-semibold">{feature.title}</h4>
-                                    <p className="text-sm text-zinc-400">{feature.description}</p>
-                                </div>
-                            </motion.div>
-                        ))}
+                        {(() => {
+                            const features = [
+                                { icon: Truck, title: 'Frete Grátis', description: shipping?.enableFreeShipping ? `Acima de ${formatCurrency(shipping.freeShippingMinimum)}` : 'Consulte condições' },
+                                { icon: Shield, title: 'Compra Segura', description: 'Dados protegidos' },
+                                { icon: CreditCard, title: 'Parcelamento', description: 'Até 12x sem juros' },
+                            ];
+                            return features.map((feature, index) => (
+                                <motion.div
+                                    key={feature.title}
+                                    initial={{ opacity: 0, y: 20 }}
+                                    whileInView={{ opacity: 1, y: 0 }}
+                                    transition={{ delay: index * 0.1 }}
+                                    viewport={{ once: true }}
+                                    className="flex items-center space-x-4"
+                                >
+                                    <div className="w-12 h-12 rounded-xl flex items-center justify-center" style={{ backgroundColor: `${primaryColor}1a` }}>
+                                        <feature.icon className="h-6 w-6" style={{ color: primaryColor }} />
+                                    </div>
+                                    <div>
+                                        <h4 className="font-semibold">{feature.title}</h4>
+                                        <p className="text-sm text-zinc-400">{feature.description}</p>
+                                    </div>
+                                </motion.div>
+                            ));
+                        })()}
                     </div>
                 </div>
             </div>
@@ -113,9 +125,20 @@ export function Footer() {
                     {/* Brand & Newsletter */}
                     <div className="lg:col-span-2 space-y-6">
                         <Link href="/" className="flex items-center space-x-2">
-                            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-violet-500 to-purple-600 flex items-center justify-center">
-                                <span className="text-white font-bold text-xl">C</span>
-                            </div>
+                            {logoUrl ? (
+                                <Image
+                                    src={logoUrl}
+                                    alt={storeName}
+                                    width={40}
+                                    height={40}
+                                    className="w-10 h-10 rounded-xl object-contain"
+                                    unoptimized
+                                />
+                            ) : (
+                                <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ backgroundColor: primaryColor }}>
+                                    <span className="text-white font-bold text-xl">{storeName.charAt(0)}</span>
+                                </div>
+                            )}
                             <span className="text-xl font-bold">{storeName}</span>
                         </Link>
                         <p className="text-zinc-400 text-sm leading-relaxed">
@@ -131,7 +154,7 @@ export function Footer() {
                                     placeholder="Seu e-mail"
                                     className="bg-zinc-800 border-zinc-700 focus-visible:ring-violet-500"
                                 />
-                                <Button className="bg-gradient-to-r from-violet-500 to-purple-600 hover:from-violet-600 hover:to-purple-700 shrink-0">
+                                <Button className="shrink-0 hover:opacity-90 transition-opacity" style={{ backgroundColor: primaryColor }}>
                                     <Mail className="h-4 w-4" />
                                 </Button>
                             </form>
@@ -148,9 +171,10 @@ export function Footer() {
                                     variant="ghost"
                                     size="icon"
                                     asChild
-                                    className="hover:bg-zinc-800 hover:text-violet-400"
+                                    className="hover:bg-zinc-800 transition-colors"
+                                    style={{ color: undefined }}
                                 >
-                                    <a href={social.href} target="_blank" rel="noopener noreferrer">
+                                    <a href={social.href} target="_blank" rel="noopener noreferrer" className="hover:opacity-80" style={{ color: primaryColor }}>
                                         <social.icon className="h-5 w-5" />
                                     </a>
                                 </Button>
@@ -213,22 +237,33 @@ export function Footer() {
                     <div>
                         <h4 className="font-semibold mb-4">Contacto</h4>
                         <ul className="space-y-3">
-                            <li className="flex items-start space-x-3">
-                                <MapPin className="h-5 w-5 text-violet-400 shrink-0 mt-0.5" />
-                                <span className="text-sm text-zinc-400">
-                                    Talatona, Via S10
-                                    <br />
-                                    Luanda, Angola
-                                </span>
-                            </li>
-                            <li className="flex items-center space-x-3">
-                                <Phone className="h-5 w-5 text-violet-400 shrink-0" />
-                                <span className="text-sm text-zinc-400">+244 923 456 789</span>
-                            </li>
-                            <li className="flex items-center space-x-3">
-                                <Mail className="h-5 w-5 text-violet-400 shrink-0" />
-                                <span className="text-sm text-zinc-400">geral@cassilosport.ao</span>
-                            </li>
+                            {contact?.address && (contact.address.street || contact.address.city) && (
+                                <li className="flex items-start space-x-3">
+                                    <MapPin className="h-5 w-5 shrink-0 mt-0.5" style={{ color: primaryColor }} />
+                                    <span className="text-sm text-zinc-400">
+                                        {contact.address.street && <>{contact.address.street}<br /></>}
+                                        {[contact.address.city, contact.address.province, contact.address.country].filter(Boolean).join(', ')}
+                                    </span>
+                                </li>
+                            )}
+                            {contact?.phone && (
+                                <li className="flex items-center space-x-3">
+                                    <Phone className="h-5 w-5 shrink-0" style={{ color: primaryColor }} />
+                                    <a href={`tel:${contact.phone}`} className="text-sm text-zinc-400 hover:text-white transition-colors">{contact.phone}</a>
+                                </li>
+                            )}
+                            {contact?.email && (
+                                <li className="flex items-center space-x-3">
+                                    <Mail className="h-5 w-5 shrink-0" style={{ color: primaryColor }} />
+                                    <a href={`mailto:${contact.email}`} className="text-sm text-zinc-400 hover:text-white transition-colors">{contact.email}</a>
+                                </li>
+                            )}
+                            {contact?.whatsapp && (
+                                <li className="flex items-center space-x-3">
+                                    <Phone className="h-5 w-5 shrink-0" style={{ color: primaryColor }} />
+                                    <a href={`https://wa.me/${contact.whatsapp.replace(/[^0-9]/g, '')}`} target="_blank" rel="noopener noreferrer" className="text-sm text-zinc-400 hover:text-white transition-colors">WhatsApp</a>
+                                </li>
+                            )}
                         </ul>
                     </div>
                 </div>
@@ -257,7 +292,8 @@ export function Footer() {
                         variant="ghost"
                         size="icon"
                         onClick={scrollToTop}
-                        className="hover:bg-zinc-800 hover:text-violet-400"
+                        className="hover:bg-zinc-800 transition-colors"
+                        style={{ color: primaryColor }}
                     >
                         <ArrowUp className="h-5 w-5" />
                     </Button>
