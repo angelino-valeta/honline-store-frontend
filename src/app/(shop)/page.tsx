@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { motion, useMotionValue, useTransform, animate } from 'framer-motion';
+import { useQuery } from '@tanstack/react-query';
 import {
     ArrowRight,
     Truck,
@@ -16,7 +17,8 @@ import {
     Zap,
     Trophy,
     Package,
-    MapPin
+    MapPin,
+    Loader2
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -28,108 +30,25 @@ import {
     CarouselNext,
     CarouselPrevious,
 } from '@/components/ui/carousel';
+import { Skeleton } from '@/components/ui/skeleton';
 import { ProductCard } from '@/components/products/product-card';
 import { formatCurrency } from '@/lib/utils';
+import { categoryService } from '@/services/category-service';
+import { productService } from '@/services/product-service';
+import { settingsService, HeroBanner } from '@/services/settings-service';
+import { Category, Product } from '@/types';
 
-// Angolan-focused hero slides
-const heroSlides = [
-    {
-        id: 1,
-        title: 'Nova Coleção 2026',
-        subtitle: 'Performance Sem Limites',
-        description: 'Descubra os melhores equipamentos desportivos com até 40% de desconto. Entrega em toda Angola.',
-        image: 'https://images.unsplash.com/photo-1517466787929-bc90951d0974?w=1920',
-        cta: 'Ver Coleção',
-        href: '/products?collection=2026',
-        gradient: 'from-violet-600/90 via-purple-600/80 to-fuchsia-600/70',
-    },
-    {
-        id: 2,
-        title: 'Running Premium',
-        subtitle: 'Sente a Velocidade',
-        description: 'Ténis de corrida com tecnologia de última geração',
-        image: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=1920',
-        cta: 'Explorar',
-        href: '/products?category=running',
-        gradient: 'from-blue-600/90 via-cyan-600/80 to-teal-600/70',
-    },
-    {
-        id: 3,
-        title: 'Fitness & Gym',
-        subtitle: 'Treina Forte, Vive Saudável',
-        description: 'Roupas e acessórios para o seu treino diário',
-        image: 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=1920',
-        cta: 'Comprar',
-        href: '/products?category=fitness',
-        gradient: 'from-orange-600/90 via-red-600/80 to-rose-600/70',
-    },
-];
+// Category icon mapping based on category name
+const categoryEmojis: Record<string, string> = {
+    'running': '🏃', 'futebol': '⚽', 'basquetebol': '🏀', 'fitness': '💪',
+    'natação': '🏊', 'ténis': '🎾', 'desporto': '🏅', 'acessórios': '🎒',
+    'roupas': '👕', 'calçados': '👟', 'equipamento': '⚙️',
+};
 
-const categories = [
-    { id: 1, name: 'Running', slug: 'running', image: 'https://images.unsplash.com/photo-1476480862126-209bfaa8edc8?w=400', count: 128, emoji: '🏃' },
-    { id: 2, name: 'Futebol', slug: 'futebol', image: 'https://images.unsplash.com/photo-1579952363873-27f3bade9f55?w=400', count: 96, emoji: '⚽' },
-    { id: 3, name: 'Basquetebol', slug: 'basquetebol', image: 'https://images.unsplash.com/photo-1546519638-68e109498ffc?w=400', count: 84, emoji: '🏀' },
-    { id: 4, name: 'Fitness', slug: 'fitness', image: 'https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?w=400', count: 156, emoji: '💪' },
-    { id: 5, name: 'Natação', slug: 'natacao', image: 'https://images.unsplash.com/photo-1530549387789-4c1017266635?w=400', count: 72, emoji: '🏊' },
-    { id: 6, name: 'Ténis', slug: 'tenis', image: 'https://images.unsplash.com/photo-1542144612-1b3641ec3459?w=400', count: 64, emoji: '🎾' },
-];
-
-const featuredProducts = [
-    {
-        _id: '1',
-        name: 'Nike Air Zoom Pegasus 41',
-        slug: 'nike-air-zoom-pegasus-41',
-        description: 'Ténis de corrida premium',
-        sku: 'NAZ41-001',
-        price: 45000,
-        originalPrice: 55000,
-        images: [{ url: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=400', alt: 'Nike Pegasus', isPrimary: true }],
-        rating: { average: 4.8, count: 256 },
-        isFeatured: true,
-        inStock: true,
-        category: { _id: '1', name: 'Running', slug: 'running' },
-    },
-    {
-        _id: '2',
-        name: 'Adidas Ultraboost 23',
-        slug: 'adidas-ultraboost-23',
-        description: 'Máximo conforto e energia',
-        sku: 'AUB23-001',
-        price: 52000,
-        images: [{ url: 'https://images.unsplash.com/photo-1606107557195-0e29a4b5b4aa?w=400', alt: 'Adidas Ultraboost', isPrimary: true }],
-        rating: { average: 4.9, count: 189 },
-        isFeatured: true,
-        inStock: true,
-        category: { _id: '1', name: 'Running', slug: 'running' },
-    },
-    {
-        _id: '3',
-        name: 'Camisola Dry-Fit Pro',
-        slug: 'camisola-dry-fit-pro',
-        description: 'Tecnologia de secagem rápida',
-        sku: 'CDF-001',
-        price: 8500,
-        originalPrice: 12000,
-        images: [{ url: 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=400', alt: 'Camisola', isPrimary: true }],
-        rating: { average: 4.6, count: 423 },
-        isFeatured: false,
-        inStock: true,
-        category: { _id: '2', name: 'Fitness', slug: 'fitness' },
-    },
-    {
-        _id: '4',
-        name: 'Bola de Futebol Official',
-        slug: 'bola-futebol-official',
-        description: 'Bola oficial de competição',
-        sku: 'BFO-001',
-        price: 18500,
-        images: [{ url: 'https://images.unsplash.com/photo-1579952363873-27f3bade9f55?w=400', alt: 'Bola', isPrimary: true }],
-        rating: { average: 4.7, count: 156 },
-        isFeatured: true,
-        inStock: true,
-        category: { _id: '3', name: 'Futebol', slug: 'futebol' },
-    },
-];
+function getCategoryEmoji(name: string): string {
+    const key = name.toLowerCase();
+    return categoryEmojis[key] || '🏷️';
+}
 
 const features = [
     { icon: Truck, title: 'Entrega em Angola', description: 'Para todas as províncias', color: 'from-blue-500 to-cyan-500' },
@@ -167,113 +86,173 @@ function AnimatedCounter({ value, suffix }: { value: number; suffix: string }) {
 }
 
 export default function HomePage() {
+    // Fetch hero banners from API settings
+    const { data: heroSlides = [], isLoading: loadingBanners } = useQuery({
+        queryKey: ['settings', 'banners'],
+        queryFn: () => settingsService.getBanners(),
+    });
+
+    // Fetch categories from API
+    const { data: categories, isLoading: loadingCategories } = useQuery({
+        queryKey: ['categories', 'main'],
+        queryFn: () => categoryService.getMainCategories(),
+    });
+
+    // Fetch featured products from API
+    const { data: featuredProducts, isLoading: loadingProducts } = useQuery({
+        queryKey: ['products', 'featured'],
+        queryFn: () => productService.getFeaturedProducts(8),
+    });
+
     return (
         <div className="min-h-screen overflow-hidden">
             {/* Hero Section with Modern Glassmorphism */}
             <section className="relative">
-                <Carousel className="w-full" opts={{ loop: true }}>
-                    <CarouselContent>
-                        {heroSlides.map((slide, index) => (
-                            <CarouselItem key={slide.id}>
-                                <div className="relative h-screen min-h-[700px] max-h-[1000px] overflow-hidden">
-                                    {/* Background Image with Parallax Effect */}
-                                    <motion.div
-                                        className="absolute inset-0"
-                                        initial={{ scale: 1.1 }}
-                                        animate={{ scale: 1 }}
-                                        transition={{ duration: 10, repeat: Infinity, repeatType: 'reverse' }}
-                                    >
-                                        <Image
-                                            src={slide.image}
-                                            alt={slide.title}
-                                            fill
-                                            className="object-cover"
-                                            priority={index === 0}
-                                        />
-                                    </motion.div>
-
-                                    {/* Gradient Overlay with Glassmorphism */}
-                                    <div className={`absolute inset-0 bg-gradient-to-r ${slide.gradient}`} />
-                                    <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
-
-                                    {/* Floating Orbs */}
-                                    <div className="absolute inset-0 overflow-hidden pointer-events-none">
-                                        <motion.div
-                                            className="absolute w-96 h-96 rounded-full bg-white/10 blur-3xl"
-                                            animate={{
-                                                x: [0, 100, 0],
-                                                y: [0, -50, 0],
-                                            }}
-                                            transition={{ duration: 8, repeat: Infinity }}
-                                            style={{ top: '20%', left: '60%' }}
-                                        />
-                                        <motion.div
-                                            className="absolute w-64 h-64 rounded-full bg-fuchsia-500/20 blur-3xl"
-                                            animate={{
-                                                x: [0, -80, 0],
-                                                y: [0, 80, 0],
-                                            }}
-                                            transition={{ duration: 10, repeat: Infinity }}
-                                            style={{ bottom: '30%', left: '10%' }}
-                                        />
-                                    </div>
-
-                                    {/* Content */}
-                                    <div className="relative h-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center">
-                                        <motion.div
-                                            initial={{ opacity: 0, y: 50 }}
-                                            animate={{ opacity: 1, y: 0 }}
-                                            transition={{ delay: 0.3, duration: 0.8 }}
-                                            className="max-w-2xl text-white"
-                                        >
-                                            <motion.div
-                                                initial={{ opacity: 0, x: -30 }}
-                                                animate={{ opacity: 1, x: 0 }}
-                                                transition={{ delay: 0.5 }}
-                                            >
-                                                <Badge className="mb-6 px-4 py-2 text-sm bg-white/10 backdrop-blur-md text-white border-white/20 hover:bg-white/20">
-                                                    <Sparkles className="mr-2 h-4 w-4" />
-                                                    {slide.subtitle}
-                                                </Badge>
-                                            </motion.div>
-
-                                            <h1 className="text-5xl md:text-7xl font-bold mb-6 leading-[1.1] tracking-tight">
-                                                {slide.title}
-                                            </h1>
-
-                                            <p className="text-lg md:text-xl text-white/80 mb-10 max-w-lg">
-                                                {slide.description}
-                                            </p>
-
-                                            <div className="flex flex-wrap gap-4">
-                                                <Button
-                                                    size="lg"
-                                                    className="group bg-white text-zinc-900 hover:bg-white/90 shadow-2xl shadow-white/20 text-lg px-8 py-6"
-                                                    asChild
-                                                >
-                                                    <Link href={slide.href}>
-                                                        {slide.cta}
-                                                        <ArrowRight className="ml-2 h-5 w-5 group-hover:translate-x-1 transition-transform" />
-                                                    </Link>
-                                                </Button>
-                                                <Button
-                                                    size="lg"
-                                                    variant="outline"
-                                                    className="border-2 border-white/40 bg-white/10 text-white hover:bg-white/20 hover:border-white/60 backdrop-blur-sm text-lg px-8 py-6"
-                                                    asChild
-                                                >
-                                                    <Link href="/products">Ver Todos</Link>
-                                                </Button>
-                                            </div>
-                                        </motion.div>
-                                    </div>
+                {loadingBanners ? (
+                    <div className="relative h-screen min-h-[700px] max-h-[1000px] overflow-hidden bg-gradient-to-r from-violet-600 via-purple-600 to-fuchsia-600 animate-pulse">
+                        <div className="relative h-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center">
+                            <div className="max-w-2xl space-y-6">
+                                <Skeleton className="h-8 w-48 bg-white/20" />
+                                <Skeleton className="h-16 w-96 bg-white/20" />
+                                <Skeleton className="h-6 w-80 bg-white/20" />
+                                <div className="flex gap-4 pt-4">
+                                    <Skeleton className="h-14 w-40 bg-white/20 rounded-lg" />
+                                    <Skeleton className="h-14 w-36 bg-white/20 rounded-lg" />
                                 </div>
-                            </CarouselItem>
-                        ))}
-                    </CarouselContent>
-                    <CarouselPrevious className="left-6 h-12 w-12 bg-white/10 backdrop-blur-md border-white/20 text-white hover:bg-white/20" />
-                    <CarouselNext className="right-6 h-12 w-12 bg-white/10 backdrop-blur-md border-white/20 text-white hover:bg-white/20" />
-                </Carousel>
+                            </div>
+                        </div>
+                    </div>
+                ) : heroSlides.length === 0 ? (
+                    <div className="relative h-[60vh] min-h-[500px] overflow-hidden bg-gradient-to-r from-violet-600 via-purple-600 to-fuchsia-600">
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
+                        <div className="relative h-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center">
+                            <div className="text-white">
+                                <Badge className="mb-6 px-4 py-2 text-sm bg-white/10 backdrop-blur-md text-white border-white/20">
+                                    <Sparkles className="mr-2 h-4 w-4" />
+                                    Bem-vindo
+                                </Badge>
+                                <h1 className="text-5xl md:text-7xl font-bold mb-6 leading-[1.1] tracking-tight">
+                                    Honline Store
+                                </h1>
+                                <p className="text-lg md:text-xl text-white/80 mb-10 max-w-lg">
+                                    Descubra os melhores produtos desportivos com entrega em toda Angola.
+                                </p>
+                                <Button size="lg" className="group bg-white text-zinc-900 hover:bg-white/90 shadow-2xl text-lg px-8 py-6" asChild>
+                                    <Link href="/products">
+                                        Ver Produtos
+                                        <ArrowRight className="ml-2 h-5 w-5 group-hover:translate-x-1 transition-transform" />
+                                    </Link>
+                                </Button>
+                            </div>
+                        </div>
+                    </div>
+                ) : (
+                    <Carousel className="w-full" opts={{ loop: true }}>
+                        <CarouselContent>
+                            {heroSlides.map((slide, index) => (
+                                <CarouselItem key={slide._id || index}>
+                                    <div className="relative h-screen min-h-[700px] max-h-[1000px] overflow-hidden">
+                                        {/* Background Image with Parallax Effect */}
+                                        <motion.div
+                                            className="absolute inset-0"
+                                            initial={{ scale: 1.1 }}
+                                            animate={{ scale: 1 }}
+                                            transition={{ duration: 10, repeat: Infinity, repeatType: 'reverse' }}
+                                        >
+                                            <Image
+                                                src={slide.image}
+                                                alt={slide.title}
+                                                fill
+                                                className="object-cover"
+                                                priority={index === 0}
+                                            />
+                                        </motion.div>
+
+                                        {/* Gradient Overlay with Glassmorphism */}
+                                        <div className={`absolute inset-0 bg-gradient-to-r ${slide.gradient}`} />
+                                        <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
+
+                                        {/* Floating Orbs */}
+                                        <div className="absolute inset-0 overflow-hidden pointer-events-none">
+                                            <motion.div
+                                                className="absolute w-96 h-96 rounded-full bg-white/10 blur-3xl"
+                                                animate={{
+                                                    x: [0, 100, 0],
+                                                    y: [0, -50, 0],
+                                                }}
+                                                transition={{ duration: 8, repeat: Infinity }}
+                                                style={{ top: '20%', left: '60%' }}
+                                            />
+                                            <motion.div
+                                                className="absolute w-64 h-64 rounded-full bg-fuchsia-500/20 blur-3xl"
+                                                animate={{
+                                                    x: [0, -80, 0],
+                                                    y: [0, 80, 0],
+                                                }}
+                                                transition={{ duration: 10, repeat: Infinity }}
+                                                style={{ bottom: '30%', left: '10%' }}
+                                            />
+                                        </div>
+
+                                        {/* Content */}
+                                        <div className="relative h-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center">
+                                            <motion.div
+                                                initial={{ opacity: 0, y: 50 }}
+                                                animate={{ opacity: 1, y: 0 }}
+                                                transition={{ delay: 0.3, duration: 0.8 }}
+                                                className="max-w-2xl text-white"
+                                            >
+                                                <motion.div
+                                                    initial={{ opacity: 0, x: -30 }}
+                                                    animate={{ opacity: 1, x: 0 }}
+                                                    transition={{ delay: 0.5 }}
+                                                >
+                                                    <Badge className="mb-6 px-4 py-2 text-sm bg-white/10 backdrop-blur-md text-white border-white/20 hover:bg-white/20">
+                                                        <Sparkles className="mr-2 h-4 w-4" />
+                                                        {slide.subtitle}
+                                                    </Badge>
+                                                </motion.div>
+
+                                                <h1 className="text-5xl md:text-7xl font-bold mb-6 leading-[1.1] tracking-tight">
+                                                    {slide.title}
+                                                </h1>
+
+                                                <p className="text-lg md:text-xl text-white/80 mb-10 max-w-lg">
+                                                    {slide.description}
+                                                </p>
+
+                                                <div className="flex flex-wrap gap-4">
+                                                    <Button
+                                                        size="lg"
+                                                        className="group bg-white text-zinc-900 hover:bg-white/90 shadow-2xl shadow-white/20 text-lg px-8 py-6"
+                                                        asChild
+                                                    >
+                                                        <Link href={slide.ctaLink}>
+                                                            {slide.ctaText}
+                                                            <ArrowRight className="ml-2 h-5 w-5 group-hover:translate-x-1 transition-transform" />
+                                                        </Link>
+                                                    </Button>
+                                                    {slide.secondaryCtaText && slide.secondaryCtaLink && (
+                                                        <Button
+                                                            size="lg"
+                                                            variant="outline"
+                                                            className="border-2 border-white/40 bg-white/10 text-white hover:bg-white/20 hover:border-white/60 backdrop-blur-sm text-lg px-8 py-6"
+                                                            asChild
+                                                        >
+                                                            <Link href={slide.secondaryCtaLink}>{slide.secondaryCtaText}</Link>
+                                                        </Button>
+                                                    )}
+                                                </div>
+                                            </motion.div>
+                                        </div>
+                                    </div>
+                                </CarouselItem>
+                            ))}
+                        </CarouselContent>
+                        <CarouselPrevious className="left-6 h-12 w-12 bg-white/10 backdrop-blur-md border-white/20 text-white hover:bg-white/20" />
+                        <CarouselNext className="right-6 h-12 w-12 bg-white/10 backdrop-blur-md border-white/20 text-white hover:bg-white/20" />
+                    </Carousel>
+                )}
             </section>
 
             {/* Features Bar - Modern Glassmorphism */}
@@ -335,39 +314,62 @@ export default function HomePage() {
                     </motion.div>
 
                     <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
-                        {categories.map((category, index) => (
-                            <motion.div
-                                key={category.id}
-                                initial={{ opacity: 0, scale: 0.9 }}
-                                whileInView={{ opacity: 1, scale: 1 }}
-                                transition={{ delay: index * 0.05 }}
-                                viewport={{ once: true }}
-                                whileHover={{ y: -8 }}
-                            >
-                                <Link href={`/products?category=${category.slug}`}>
-                                    <Card className="group relative overflow-hidden border-0 bg-gradient-to-br from-zinc-100 to-zinc-50 dark:from-zinc-800 dark:to-zinc-900 hover:shadow-2xl transition-all duration-500">
-                                        <div className="relative aspect-square overflow-hidden">
-                                            <Image
-                                                src={category.image}
-                                                alt={category.name}
-                                                fill
-                                                className="object-cover transition-transform duration-700 group-hover:scale-125"
-                                            />
-                                            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
-
-                                            {/* Hover Overlay */}
-                                            <div className="absolute inset-0 bg-violet-600/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-
-                                            <div className="absolute bottom-0 left-0 right-0 p-4 text-white">
-                                                <span className="text-2xl mb-1 block">{category.emoji}</span>
-                                                <h3 className="font-bold text-lg">{category.name}</h3>
-                                                <p className="text-sm text-white/70">{category.count} produtos</p>
-                                            </div>
+                        {loadingCategories ? (
+                            // Skeleton loading state
+                            Array.from({ length: 6 }).map((_, index) => (
+                                <div key={index} className="animate-pulse">
+                                    <Card className="border-0 bg-zinc-100 dark:bg-zinc-800 overflow-hidden">
+                                        <div className="relative aspect-square">
+                                            <Skeleton className="w-full h-full" />
                                         </div>
                                     </Card>
-                                </Link>
-                            </motion.div>
-                        ))}
+                                </div>
+                            ))
+                        ) : categories && categories.length > 0 ? (
+                            categories.map((category: Category, index: number) => (
+                                <motion.div
+                                    key={category._id}
+                                    initial={{ opacity: 0, scale: 0.9 }}
+                                    whileInView={{ opacity: 1, scale: 1 }}
+                                    transition={{ delay: index * 0.05 }}
+                                    viewport={{ once: true }}
+                                    whileHover={{ y: -8 }}
+                                >
+                                    <Link href={`/products?category=${category.slug}`}>
+                                        <Card className="group relative overflow-hidden border-0 bg-gradient-to-br from-zinc-100 to-zinc-50 dark:from-zinc-800 dark:to-zinc-900 hover:shadow-2xl transition-all duration-500">
+                                            <div className="relative aspect-square overflow-hidden">
+                                                {category.image ? (
+                                                    <Image
+                                                        src={category.image}
+                                                        alt={category.name}
+                                                        fill
+                                                        className="object-cover transition-transform duration-700 group-hover:scale-125"
+                                                    />
+                                                ) : (
+                                                    <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-violet-100 to-fuchsia-100 dark:from-violet-900/30 dark:to-fuchsia-900/30">
+                                                        <span className="text-5xl">{getCategoryEmoji(category.name)}</span>
+                                                    </div>
+                                                )}
+                                                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+
+                                                {/* Hover Overlay */}
+                                                <div className="absolute inset-0 bg-violet-600/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+
+                                                <div className="absolute bottom-0 left-0 right-0 p-4 text-white">
+                                                    <span className="text-2xl mb-1 block">{getCategoryEmoji(category.name)}</span>
+                                                    <h3 className="font-bold text-lg">{category.name}</h3>
+                                                    <p className="text-sm text-white/70">{category.productCount || 0} produtos</p>
+                                                </div>
+                                            </div>
+                                        </Card>
+                                    </Link>
+                                </motion.div>
+                            ))
+                        ) : (
+                            <div className="col-span-full text-center py-12 text-muted-foreground">
+                                <p>Nenhuma categoria encontrada</p>
+                            </div>
+                        )}
                     </div>
                 </div>
             </section>
@@ -398,9 +400,30 @@ export default function HomePage() {
                     </motion.div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-                        {featuredProducts.map((product, index) => (
-                            <ProductCard key={product._id} product={product as any} index={index} />
-                        ))}
+                        {loadingProducts ? (
+                            // Skeleton loading state
+                            Array.from({ length: 4 }).map((_, index) => (
+                                <div key={index} className="animate-pulse">
+                                    <Card className="border-0 bg-white dark:bg-zinc-900 shadow-md overflow-hidden">
+                                        <Skeleton className="aspect-square w-full" />
+                                        <CardContent className="p-4 space-y-3">
+                                            <Skeleton className="h-3 w-16" />
+                                            <Skeleton className="h-4 w-full" />
+                                            <Skeleton className="h-4 w-3/4" />
+                                            <Skeleton className="h-5 w-24" />
+                                        </CardContent>
+                                    </Card>
+                                </div>
+                            ))
+                        ) : featuredProducts && featuredProducts.length > 0 ? (
+                            featuredProducts.map((product: Product, index: number) => (
+                                <ProductCard key={product._id} product={product} index={index} />
+                            ))
+                        ) : (
+                            <div className="col-span-full text-center py-12 text-muted-foreground">
+                                <p>Nenhum produto encontrado</p>
+                            </div>
+                        )}
                     </div>
                 </div>
             </section>

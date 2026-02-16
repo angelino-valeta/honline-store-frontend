@@ -1,6 +1,21 @@
 import api from '@/lib/api';
 import { ApiResponse } from '@/types';
 
+export interface HeroBanner {
+    _id?: string;
+    title: string;
+    subtitle: string;
+    description: string;
+    image: string;
+    ctaText: string;
+    ctaLink: string;
+    secondaryCtaText: string;
+    secondaryCtaLink: string;
+    gradient: string;
+    isActive: boolean;
+    sortOrder: number;
+}
+
 export interface StoreSettings {
     _id?: string;
     identity: {
@@ -91,6 +106,7 @@ export interface StoreSettings {
         maintenanceMode: boolean;
         maintenanceMessage: string;
     };
+    heroBanners: HeroBanner[];
     legal: {
         termsOfService: string;
         privacyPolicy: string;
@@ -189,6 +205,7 @@ export const defaultSettings: StoreSettings = {
         maintenanceMode: false,
         maintenanceMessage: 'Estamos em manutenção. Voltaremos em breve!'
     },
+    heroBanners: [],
     legal: {
         termsOfService: '',
         privacyPolicy: '',
@@ -224,6 +241,27 @@ export const settingsService = {
      */
     async updateSettings(data: Partial<StoreSettings>): Promise<StoreSettings> {
         const response = await api.put<ApiResponse<StoreSettings>>('/admin/settings', data);
+        return response.data.data!;
+    },
+
+    /**
+     * Get active hero banners (public)
+     */
+    async getBanners(): Promise<HeroBanner[]> {
+        try {
+            const response = await api.get<ApiResponse<{ banners: HeroBanner[] }>>('/settings/banners');
+            return response.data.data?.banners || [];
+        } catch (error) {
+            console.error('Error fetching banners:', error);
+            return [];
+        }
+    },
+
+    /**
+     * Update hero banners (admin only)
+     */
+    async updateBanners(banners: HeroBanner[]): Promise<StoreSettings> {
+        const response = await api.put<ApiResponse<StoreSettings>>('/admin/settings', { heroBanners: banners });
         return response.data.data!;
     }
 };

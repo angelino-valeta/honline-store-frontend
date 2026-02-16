@@ -14,13 +14,15 @@ import {
     Settings,
     LogOut,
     Menu,
-    X
+    X,
+    ImageIcon
 } from 'lucide-react';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 
 const sidebarItems = [
     { name: 'Dashboard', href: '/admin', icon: LayoutDashboard },
+    { name: 'Banners', href: '/admin/banners', icon: ImageIcon },
     { name: 'Produtos', href: '/admin/products', icon: Package },
     { name: 'Categorias', href: '/admin/categories', icon: Tag },
     { name: 'Pedidos', href: '/admin/orders', icon: ShoppingCart },
